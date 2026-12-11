@@ -1413,7 +1413,7 @@ if __name__ == "__main__":
                 "confirm_close": False,
             }
             webview.create_window("InverScan", url, **win_kwargs)
-            start_kwargs = {}
+            start_kwargs = {"gui": "edgechromium"}
             if icon_candidate.exists():
                 start_kwargs["icon"] = str(icon_candidate)
             webview.start(**start_kwargs)

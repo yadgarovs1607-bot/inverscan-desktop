@@ -364,18 +364,8 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    padding: 0 120px;
-    background: var(--bg-app);
-  }
-  #sessionView > .toolbar,
-  #sessionView > .subbar,
-  #sessionView > .grid-wrap,
-  #sessionView > .statusbar {
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-  }
-  @media (max-width: 1100px) {
-    #sessionView { padding: 0 24px; }
+    padding: 0;
+    background: #ffffff;
   }
 
   .toolbar {
@@ -723,6 +713,172 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     display: none;
   }
+
+  /* ===== MODERN OFFICE / EXCEL HEADER & RIBBON POLISH ===== */
+  .menubar {
+    height: 46px;
+    background: #ffffff;
+    border-bottom: 1px solid #d1d9e6;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    padding: 0 16px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+    color: #0f172a;
+    padding-right: 12px;
+    border-right: 1px solid #e2e8f0;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    font-size: 11.5px;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
+  }
+  .status-pill {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .btn {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  .btn:active:not(:disabled) {
+    background: #e2e8f0;
+  }
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .btn-primary {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+    border-color: #1e40af;
+    color: #ffffff;
+  }
+  .btn-green {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(22, 163, 74, 0.25);
+  }
+  .btn-green:hover:not(:disabled) {
+    background: #15803d;
+    border-color: #166534;
+    color: #ffffff;
+  }
+  .btn-amber {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .btn-amber:hover:not(:disabled) {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .btn-danger {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #fee2e2;
+    border-color: #ef4444;
+  }
+  .toolbar {
+    background: #f8fafc;
+    border-bottom: 1px solid #d1d9e6;
+    padding: 7px 16px;
+    gap: 12px;
+  }
+  .tb-group {
+    gap: 6px;
+    padding-right: 12px;
+    border-right: 1px solid #dbe2ec;
+  }
+  .loc-badge {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .barcode-input, .article-input {
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    padding: 0 10px;
+    font-size: 13px;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .barcode-input:focus, .article-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+  }
+  .kpi-strip {
+    margin-left: auto;
+    gap: 6px;
+  }
+  .kpi-chip {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #dbe2ec;
+  }
+  .subbar {
+    background: #ffffff;
+    border-bottom: 1px solid #d1d9e6;
+    padding: 5px 16px;
+    min-height: 34px;
+  }
+  .filter-bar select, .filter-bar input {
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .panel {
+    border-radius: 8px;
+    border: 1px solid #d1d9e6;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .panel-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 10px 14px;
+  }
+
 </style>
 </head>
 <body>
@@ -840,8 +996,8 @@
   <div class="toolbar" id="workToolbar">
     <div class="tb-group">
       <span class="loc-badge" id="curLocBadge">K-1</span>
-      <button class="btn btn-sm" id="btnPrevLoc" title="Предыдущий стеллаж">◀</button>
-      <button class="btn btn-primary btn-sm" id="btnNextLoc" title="Следующий стеллаж (F2)">След. [F2] ▶</button>
+      <button class="btn btn-sm" id="btnPrevLoc" title="Предыдущая локация">◀ Пред. локация</button>
+      <button class="btn btn-primary btn-sm" id="btnNextLoc" title="Следующая локация (F2)">След. локация ▶</button>
       <button class="btn btn-amber btn-sm" id="btnSwitchZone" title="Переключение Зал / Склад">На склад</button>
     </div>
 
@@ -1089,8 +1245,8 @@ function renderLetterGrid() {
   const entries = Object.entries(takenLettersMap);
   const hint = document.getElementById("takenLettersHint");
   hint.textContent = entries.length
-    ? "Band harflar: " + entries.map(([l, emp]) => `${l} (${emp})`).join(", ")
-    : "Barcha harflar bo'sh";
+    ? "Занятые буквы: " + entries.map(([l, emp]) => `${l} (${emp})`).join(", ")
+    : "Все буквы свободны";
 }
 
 function pickLetter(ch) {
@@ -1515,7 +1671,7 @@ window.addEventListener("resize", scheduleVirtualRender, { passive: true });
 function renderVirtualRows() {
   const total = filteredItems.length;
   if (total === 0) {
-    scanTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Qatorlar yo'q — shtrixkod, pachka QR (L...801) skanerlang yoki Exceldan Ctrl+V qiling</td></tr>`;
+    scanTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Нет строк — отсканируйте товар, pachka QR (L...801) skanerlang yoki Exceldan Ctrl+V qiling</td></tr>`;
     return;
   }
 
@@ -1525,7 +1681,8 @@ function renderVirtualRows() {
   const endIdx = Math.min(total - 1, Math.ceil((scrollTop + viewH) / ROW_H) + OVERSCAN);
 
   const topPad = startIdx * ROW_H;
-  const botPad = Math.max(0, (total - 1 - endIdx) * ROW_H);
+  const END_BREATHING_PX = 70;
+  const botPad = Math.max(0, (total - 1 - endIdx) * ROW_H) + END_BREATHING_PX;
   const targetDept = currentSession?.target_dept;
 
   const parts = [];
@@ -1551,9 +1708,9 @@ function renderVirtualRows() {
       `<td class="col-chk"><input type="checkbox" class="row-chk" data-id="${it.id}" ${isSel ? "checked" : ""} /></td>` +
       `<td class="col-num">${idx + 1}</td>` +
       `<td class="col-loc"><span class="loc-tag ${isSkladLoc ? "sklad" : ""}">${esc(it.location)}</span></td>` +
-      `<td class="col-bc${(cellSel && idx >= cellSel.r1 && idx <= cellSel.r2 && 0 >= cellSel.c1 && 0 <= cellSel.c2) ? " cell-selected" : ""}${(activeCell && activeCell.row === idx && activeCell.col === 0) ? " cell-cursor" : ""}" data-col="0"><div class="cell-copy"><span>${esc(it.barcode)}</span><button type="button" class="copy-btn" title="Nusxalash" onclick="copyText(event,'${esc(it.barcode)}')">📋</button></div></td>` +
+      `<td class="col-bc${(cellSel && idx >= cellSel.r1 && idx <= cellSel.r2 && 0 >= cellSel.c1 && 0 <= cellSel.c2) ? " cell-selected" : ""}${(activeCell && activeCell.row === idx && activeCell.col === 0) ? " cell-cursor" : ""}" data-col="0"><div class="cell-copy"><span>${esc(it.barcode)}</span><button type="button" class="copy-btn" title="Копировать" onclick="copyText(event,'${esc(it.barcode)}')">📋</button></div></td>` +
       `<td class="col-qty${(cellSel && idx >= cellSel.r1 && idx <= cellSel.r2 && 1 >= cellSel.c1 && 1 <= cellSel.c2) ? " cell-selected" : ""}${(activeCell && activeCell.row === idx && activeCell.col === 1) ? " cell-cursor" : ""}" data-col="1"><input type="number" step="any" min="0.001" class="qty-input" data-id="${it.id}" data-idx="${idx}" value="${it.quantity}" /></td>` +
-      `<td class="col-art"><div class="cell-copy"><span>${esc(it.article || "")}</span>${it.article ? `<button type="button" class="copy-btn" title="Nusxalash" onclick="copyText(event,'${esc(it.article)}')">📋</button>` : ""}</div></td>` +
+      `<td class="col-art"><div class="cell-copy"><span>${esc(it.article || "")}</span>${it.article ? `<button type="button" class="copy-btn" title="Копировать" onclick="copyText(event,'${esc(it.article)}')">📋</button>` : ""}</div></td>` +
       `<td class="col-name" title="${esc(it.product_name)}">${esc(it.product_name)}</td>` +
       `<td class="col-dept" title="${esc(it.department)}">${esc(it.department || "-")}</td>` +
       `<td class="col-lsp">${fmtNum(it.lsp)}</td>` +
@@ -1705,7 +1862,7 @@ async function submitBarcode() {
     if (data.is_known) {
       if (isDeptMismatch(currentSession?.target_dept, data.item.department, true)) {
         flashBarcodeInput("flash-warn");
-        setSignal(`● Boshqa otdel (${data.item.department || "-"}): ${viaTag}${data.item.product_name}  ×  ${fmtNum(data.item.quantity)}`, "sig-dept");
+        setSignal(`● Другой отдел (${data.item.department || "-"}): ${viaTag}${data.item.product_name}  ×  ${fmtNum(data.item.quantity)}`, "sig-dept");
       } else {
         flashBarcodeInput("flash-ok");
         setSignal(`✓ ${viaTag}${data.item.product_name}  ×  ${fmtNum(data.item.quantity)}  (${fmtNum(data.item.lsp)})`, "sig-ok");
@@ -1957,6 +2114,22 @@ function setCellCursor(rowIdx, colIdx, extendSelection = false) {
   renderVirtualRows();
 }
 
+scanTableBody.addEventListener("focusin", (e) => {
+  if (e.target && e.target.classList.contains("qty-input")) {
+    e.target.dataset.fresh = "1";
+    setTimeout(() => { try { e.target.select(); } catch (_) {} }, 0);
+  }
+});
+scanTableBody.addEventListener("keydown", (e) => {
+  if (!e.target || !e.target.classList.contains("qty-input")) return;
+  if (e.target.dataset.fresh === "1") {
+    if (/^[0-9.,]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.target.value = "";
+    }
+    delete e.target.dataset.fresh;
+  }
+});
+
 function editQtyCellAt(rowIdx, initialChar = null) {
   scrollRowIntoView(rowIdx);
   renderVirtualRows();
@@ -2033,6 +2206,9 @@ scanTableBody.addEventListener("mousedown", (e) => {
       selAnchor = { row: idx, col: 1 };
       cellSel = { r1: idx, r2: idx, c1: 1, c2: 1 };
       updateScannerLockUI();
+      const qInp = e.target;
+      qInp.dataset.fresh = "1";
+      setTimeout(() => { try { qInp.select(); } catch (_) {} }, 0);
       return;
     }
     barcodeInput.blur();
