@@ -1,0 +1,30 @@
+{
+  "branches": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21"
+  ],
+  "cloud_upload_url": "https://inverscan-bot.onrender.com/api/upload",
+  "upload_secret": "INVER_SECRET_2026",
+  "max_single_qty": 5000,
+  "min_barcode_len": 4,
+  "max_barcode_len": 18
+}

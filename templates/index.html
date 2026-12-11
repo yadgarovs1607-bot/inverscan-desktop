@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InverScan — Inventarizatsiya</title>
+<style>
+  :root {
+    --bg-app: #edf0f5;
+    --bg-bar: #f5f7fa;
+    --bg-white: #ffffff;
+    --bg-zebra: #f8fafc;
+    --bg-head: #e6ebf2;
+    --border: #cbd5e1;
+    --grid-line: #d5dce6;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --blue: #1d4ed8;
+    --blue-light: #dbeafe;
+    --blue-hover: #eff6ff;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --green-border: #86efac;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --red-border: #fca5a5;
+    --amber: #92400e;
+    --amber-bg: #fef3c7;
+    --amber-border: #fcd34d;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-app);
+  }
+
+  body.in-session {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== TOP SHAPKA (CLASSIC DESKTOP HEADER) ===== */
+  .menubar {
+    height: 44px;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+    border-bottom: 1px solid #b8c4d4;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .menubar-left, .menubar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 14.5px;
+    color: #1e3a8a;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+  }
+  .brand-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .status-pill {
+    height: 26px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 9px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .status-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  .status-pill.pill-ok {
+    background: #f0fdf4;
+    border-color: var(--green-border);
+    color: #166534;
+  }
+  .status-pill.pill-ok .dot { background: #16a34a; }
+  .status-pill.pill-warn {
+    background: #fffbeb;
+    border-color: var(--amber-border);
+    color: var(--amber);
+  }
+  .status-pill.pill-warn .dot { background: #d97706; }
+  .status-pill.pill-session {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1e3a8a;
+  }
+
+  /* Classic Desktop Buttons */
+  .btn {
+    height: 29px;
+    padding: 0 11px;
+    border: 1px solid #b8c4d4;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    border-color: #94a3b8;
+  }
+  .btn:active:not(:disabled) { background: #dce3ed; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    border-color: #1e40af;
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); }
+
+  .btn-green {
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    border-color: #166534;
+    color: #fff;
+  }
+  .btn-green:hover:not(:disabled) { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); }
+
+  .btn-amber {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border-color: #b45309;
+    color: #fff;
+  }
+  .btn-amber:hover:not(:disabled) { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); }
+
+  .btn-danger {
+    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+    border-color: #b91c1c;
+    color: #fff;
+  }
+  .btn-danger:hover:not(:disabled) { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
+
+  .btn-sm { height: 25px; padding: 0 8px; font-size: 11.5px; }
+
+  /* ===== SEMANTIC ALERT BANNER (INFO / SUCCESS / WARNING / DANGER) ===== */
+  #alertBanner {
+    display: none;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  #alertBanner.info { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+  #alertBanner.success { background: var(--green-bg); color: #14532d; border-color: var(--green-border); }
+  #alertBanner.warning { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+  #alertBanner.danger { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+  #alertBanner a { color: inherit; text-decoration: underline; font-weight: 700; margin-left: 6px; }
+
+  /* ===== HOME VIEW ===== */
+  #homeView {
+    max-width: 1000px;
+    margin: 16px auto;
+    padding: 0 14px 32px;
+    width: 100%;
+  }
+
+  /* Crash-proof Resume Card */
+  #resumeCard {
+    display: none;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .resume-info { display: flex; flex-direction: column; gap: 2px; }
+  .resume-title { font-weight: 700; font-size: 13px; color: #1e3a8a; }
+  .resume-sub { font-size: 12px; color: #334155; }
+  .resume-actions { display: flex; align-items: center; gap: 8px; }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 840px) {
+    .home-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .panel-header {
+    background: var(--bg-head);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #1e293b;
+  }
+  .panel-body { padding: 12px; }
+
+  .form-row { margin-bottom: 10px; }
+  .form-row label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .input, select {
+    width: 100%;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #b8c4d4;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+  .input:focus, select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+  }
+
+  .zone-toggle, .dept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .zone-btn, .dept-btn {
+    height: 30px;
+    border: 1px solid #b8c4d4;
+    border-radius: 3px;
+    background: #f8fafc;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 0 6px;
+  }
+  .zone-btn.active-zal, .dept-btn.active {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .zone-btn.active-sklad {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+  }
+
+  .letter-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .letter-btn {
+    height: 26px;
+    border: 1px solid #b8c4d4;
+    border-radius: 3px;
+    background: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 0;
+  }
+  .letter-btn:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: #2563eb;
+  }
+  .letter-btn.active {
+    background: #1d4ed8;
+    border-color: #1e40af;
+    color: #ffffff;
+  }
+  .letter-btn:disabled {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .taken-hint {
+    font-size: 11px;
+    color: var(--amber);
+    margin-top: 4px;
+    min-height: 15px;
+  }
+
+  .sessions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .sessions-table th {
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    font-weight: 700;
+    color: #334155;
+  }
+  .sessions-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 6px 8px;
+  }
+  .sessions-table tr:hover td { background: var(--blue-hover); }
+
+  /* ===== SESSION VIEW (VIRTUALIZED 60FPS EXCEL DESKTOP) ===== */
+  #sessionView {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 0 120px;
+    background: var(--bg-app);
+  }
+  #sessionView > .toolbar,
+  #sessionView > .subbar,
+  #sessionView > .grid-wrap,
+  #sessionView > .statusbar {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  @media (max-width: 1100px) {
+    #sessionView { padding: 0 24px; }
+  }
+
+  .toolbar {
+    background: var(--bg-bar);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .tb-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+  }
+  .tb-group:last-child { border-right: none; padding-right: 0; }
+
+  .loc-badge {
+    min-width: 68px;
+    height: 29px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: #dbeafe;
+    border: 1px solid #2563eb;
+    color: #1e3a8a;
+    font-weight: 800;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.3px;
+  }
+  .loc-badge.sklad {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+  }
+
+  .scan-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 340px;
+  }
+  .barcode-input {
+    width: 280px;
+    height: 30px;
+    padding: 0 9px;
+    border: 2px solid #2563eb;
+    border-radius: 3px;
+    background: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: Consolas, "Courier New", monospace;
+    color: var(--text);
+    outline: none;
+  }
+  .barcode-input.flash-ok { background: #dcfce7 !important; border-color: #16a34a !important; }
+  .barcode-input.flash-warn { background: #fef9c3 !important; border-color: #eab308 !important; }
+  .barcode-input.flash-err { background: #fee2e2 !important; border-color: #dc2626 !important; }
+  .barcode-input.locked { background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e; }
+
+  .article-input {
+    width: 135px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #b8c4d4;
+    border-radius: 3px;
+    background: #fff;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .article-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+  }
+
+  .kpi-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .kpi-chip {
+    height: 29px;
+    padding: 0 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .kpi-chip .k-lbl { color: var(--text-muted); }
+  .kpi-chip .k-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi-chip.kpi-danger {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+    color: var(--red);
+  }
+  .kpi-chip.kpi-danger .k-lbl { color: var(--red); }
+
+  /* Row 3: Signal Bar + Filters */
+  .subbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 4px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 32px;
+    flex-shrink: 0;
+  }
+  .signal-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 3px 9px;
+    border-radius: 3px;
+    background: #f8fafc;
+    border-left: 4px solid #94a3b8;
+    color: var(--text-muted);
+  }
+  .signal-bar.sig-ok { background: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+  .signal-bar.sig-dept { background: #fefce8; border-left-color: #eab308; color: #854d0e; }
+  .signal-bar.sig-err { background: #fef2f2; border-left-color: #dc2626; color: #991b1b; }
+  .signal-bar.sig-lock { background: #fffbeb; border-left-color: #d97706; color: #92400e; }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .filter-bar select, .filter-bar input {
+    height: 25px;
+    font-size: 11.5px;
+    padding: 0 6px;
+    width: auto;
+    min-width: 105px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+  }
+  .filter-bar input { width: 110px; }
+
+  /* ===== VIRTUALIZED EXCEL DATA GRID (FIXED 26px ROWS) ===== */
+  .grid-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+    background: #ffffff;
+    position: relative;
+    contain: strict;
+  }
+
+  table.excel-grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12.5px;
+    user-select: none;
+  }
+  table.excel-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg-head);
+    border-bottom: 1px solid #b8c4d4;
+    border-right: 1px solid var(--grid-line);
+    padding: 4px 6px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #334155;
+    white-space: nowrap;
+    height: 26px;
+  }
+  table.excel-grid tbody tr.data-row {
+    height: 26px;
+    background: #ffffff;
+  }
+  table.excel-grid tbody tr.data-row.zebra {
+    background: var(--bg-zebra);
+  }
+  table.excel-grid tbody tr.data-row:hover {
+    background: #eff6ff;
+  }
+  table.excel-grid tbody tr.data-row td {
+    border-bottom: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+    padding: 0 6px;
+    height: 26px;
+    line-height: 25px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+  table.excel-grid tbody tr.spacer-row td {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  /* Semantic Row States */
+  table.excel-grid tbody tr.row-unknown { background: #fee2e2 !important; }
+  table.excel-grid tbody tr.row-unknown td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+  table.excel-grid tbody tr.row-other-dept { background: #fef9c3 !important; }
+  table.excel-grid tbody tr.row-other-dept td:first-child { box-shadow: inset 3px 0 0 #eab308; }
+  table.excel-grid tbody tr.row-selected { background: #dbeafe !important; }
+  table.excel-grid tbody tr.row-selected td { border-bottom-color: #93c5fd; }
+  table.excel-grid tbody td.cell-selected {
+    background: #dbeafe !important;
+    box-shadow: inset 0 0 0 1px #93c5fd;
+  }
+  table.excel-grid tbody td.cell-cursor {
+    background: #eff6ff !important;
+    box-shadow: inset 0 0 0 2px #1d4ed8 !important;
+  }
+
+  .col-chk { width: 28px; text-align: center; }
+  .col-num { width: 52px; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .col-loc { width: 72px; text-align: center; }
+  .col-bc  { width: 160px; font-family: Consolas, "Courier New", monospace; }
+  .col-qty { width: 78px; padding: 0 !important; }
+  .col-art { width: 105px; font-family: Consolas, "Courier New", monospace; }
+  .col-name { width: auto; min-width: 240px; }
+  .col-dept { width: 145px; }
+  .col-lsp { width: 88px; text-align: right; font-variant-numeric: tabular-nums; }
+  .col-del { width: 32px; text-align: center; }
+
+  .loc-tag {
+    display: inline-block;
+    padding: 0 5px;
+    line-height: 18px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e0e7ff;
+    color: #1e3a8a;
+  }
+  .loc-tag.sklad { background: #fef3c7; color: #92400e; }
+
+  .cell-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .copy-btn {
+    opacity: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 0 2px;
+    color: #64748b;
+  }
+  tr:hover .copy-btn { opacity: 0.85; }
+  .copy-btn:hover { opacity: 1; color: var(--blue); }
+
+  .qty-input {
+    width: 100%;
+    height: 25px;
+    border: none;
+    background: transparent;
+    text-align: right;
+    padding: 0 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: var(--text);
+    outline: none;
+  }
+  .qty-input:focus {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2px #2563eb;
+  }
+  .qty-input::-webkit-inner-spin-button,
+  .qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .del-btn:hover { color: #dc2626; }
+
+  /* ===== CLASSIC EXCEL STATUS BAR (BOTTOM) ===== */
+  .statusbar {
+    height: 26px;
+    background: #e6ebf2;
+    border-top: 1px solid var(--border);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #334155;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .sb-left, .sb-right { display: flex; align-items: center; gap: 14px; }
+  .sb-stat b { color: #0f172a; font-variant-numeric: tabular-nums; }
+  .sb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    background: #16a34a;
+    margin-right: 5px;
+  }
+  .sb-dot.locked { background: #d97706; }
+
+  .toast-float {
+    position: fixed;
+    bottom: 36px;
+    right: 16px;
+    background: #1e293b;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 999;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP SHAPKA -->
+<div class="menubar" id="topMenubar">
+  <div class="menubar-left">
+    <div class="brand"><span class="brand-mark">IS</span>InverScan</div>
+    <span class="status-pill" id="catalogBadge"><span class="dot"></span>Baza tekshirilmoqda...</span>
+    <span class="status-pill pill-session" id="sessionHeaderPill" style="display:none;"></span>
+  </div>
+  <div class="menubar-right">
+    <input type="file" id="dataFileInput" accept=".xlsx,.csv" style="display:none;" />
+    <button class="btn" id="btnUploadData" title="Дата.xlsx yoki .csv bazasini yangilash">Дата yuklash</button>
+    <button class="btn" id="btnBackHome" style="display:none;">Bosh sahifa</button>
+    <button class="btn btn-green" id="btnFinish" style="display:none;">Saqlash va yuborish</button>
+  </div>
+</div>
+
+<!-- SEMANTIC ALERT BANNER -->
+<div id="alertBanner">
+  <span id="alertText"></span>
+  <button class="btn btn-sm" onclick="hideAlert()">✕</button>
+</div>
+
+<!-- HOME VIEW -->
+<div id="homeView">
+  <!-- Crash / Reopen Auto-Resume Card -->
+  <div id="resumeCard">
+    <div class="resume-info">
+      <div class="resume-title" id="resumeTitle">Oxirgi seans topildi</div>
+      <div class="resume-sub" id="resumeSub"></div>
+    </div>
+    <div class="resume-actions">
+      <button class="btn btn-primary" id="btnResumeLast">▶ Davom ettirish</button>
+      <button class="btn" onclick="dismissResumeCard()">Yangi boshlash</button>
+    </div>
+  </div>
+
+  <div class="home-grid">
+    <div class="panel">
+      <div class="panel-header">Yangi inventarizatsiya seansi</div>
+      <div class="panel-body">
+        <div class="form-row">
+          <label>Filial</label>
+          <select id="branchSelect"></select>
+        </div>
+        <div class="form-row">
+          <label>Xodim ismi</label>
+          <input type="text" id="employeeInput" class="input" placeholder="Masalan: abdulloh" />
+        </div>
+        <div class="form-row">
+          <label>Bugungi otdel (Отдел)</label>
+          <div class="dept-grid" id="deptGrid">
+            <button type="button" class="dept-btn active" onclick="selectTargetDept('FMCG', this)">FMCG</button>
+            <button type="button" class="dept-btn" onclick="selectTargetDept('Игрушки + Канцтовары', this)">Игрушки + Канцтовары</button>
+            <button type="button" class="dept-btn" onclick="selectTargetDept('Одежда и обувь', this)">Одежда и обувь</button>
+            <button type="button" class="dept-btn" onclick="selectTargetDept('Barchasi', this)">Barchasi</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Hudud</label>
+          <div class="zone-toggle">
+            <button type="button" class="zone-btn active-zal" id="zoneZalBtn" onclick="selectZone('ZAL')">Zal (Polkali)</button>
+            <button type="button" class="zone-btn" id="zoneSkladBtn" onclick="selectZone('SKLAD')">Sklad (Polkasiz)</button>
+          </div>
+        </div>
+        <div id="zalLocFields">
+          <div class="form-row">
+            <label>Shaxsiy harfni tanlang (band harflar yopiq)</label>
+            <input type="hidden" id="locPrefixInput" value="" />
+            <div class="letter-grid" id="letterGrid"></div>
+            <div class="taken-hint" id="takenLettersHint"></div>
+          </div>
+          <div class="form-row">
+            <label>Boshlang‘ich polka №</label>
+            <input type="number" id="startNumInput" class="input" value="1" min="1" style="width:120px;" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Sana</label>
+          <input type="date" id="scanDateInput" class="input" />
+        </div>
+        <button class="btn btn-primary" id="btnStartSession" style="width:100%; height:34px; justify-content:center; font-size:13px;">
+          ▶ Seansni boshlash
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">Oxirgi seanslar (davom ettirish)</div>
+      <div class="panel-body" style="padding:0;">
+        <table class="sessions-table">
+          <thead>
+            <tr>
+              <th>Filial / Otdel</th>
+              <th>Xodim</th>
+              <th>Lokatsiya</th>
+              <th>Dona</th>
+              <th>Sana</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="recentSessionsBody">
+            <tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION VIEW -->
+<div id="sessionView">
+  <div class="toolbar" id="workToolbar">
+    <div class="tb-group">
+      <span class="loc-badge" id="curLocBadge">K-1</span>
+      <button class="btn btn-sm" id="btnPrevLoc" title="Oldingi polka">◀</button>
+      <button class="btn btn-primary btn-sm" id="btnNextLoc" title="Keyingi polkaga o'tish (F2)">Keyingi [F2] ▶</button>
+      <button class="btn btn-amber btn-sm" id="btnSwitchZone" title="Zal va Sklad orasida o'tish">Skladga o‘tish</button>
+    </div>
+
+    <div class="tb-group scan-box">
+      <input
+        type="text"
+        id="barcodeInput"
+        class="barcode-input"
+        placeholder="Shtrixkod / QR (L...801) / *son / Ctrl+V"
+        autocomplete="off"
+      />
+      <input
+        type="text"
+        id="articleInput"
+        class="article-input"
+        placeholder="Artikul + Enter"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-chip"><span class="k-lbl">Dona:</span><span class="k-val" id="kpiQty">0</span></div>
+      <div class="kpi-chip"><span class="k-lbl">Qator:</span><span class="k-val" id="kpiRows">0</span></div>
+      <div class="kpi-chip" id="kpiUnknownWrap"><span class="k-lbl">Noma’lum:</span><span class="k-val" id="kpiUnknown">0</span></div>
+      <div class="kpi-chip"><span class="k-lbl">LSP:</span><span class="k-val" id="kpiSum">0</span></div>
+    </div>
+  </div>
+
+  <div class="subbar" id="subToolbar">
+    <div class="signal-bar" id="signalBar">Skanerlashga tayyor — shtrixkod, pachka QR (L...801), *son yoki Exceldan Ctrl+V</div>
+    <div class="filter-bar">
+      <button class="btn btn-danger btn-sm" id="btnBulkDelete" style="display:none;">O‘chirish (<span id="selCountBtn">0</span>)</button>
+      <select id="filterLoc" title="Lokatsiya filtri"><option value="">Lokatsiya: Barchasi</option></select>
+      <select id="filterDept" title="Otdel filtri"><option value="">Отдел: Barchasi</option></select>
+      <input type="text" id="filterArt" placeholder="Artikul filtr..." />
+      <button class="btn btn-sm" id="btnClearFilters" title="Filtrlarni tozalash">✕</button>
+    </div>
+  </div>
+
+  <!-- VIRTUALIZED EXCEL GRID -->
+  <div class="grid-wrap" id="gridWrap">
+    <table class="excel-grid" id="scanTable">
+      <thead>
+        <tr>
+          <th class="col-chk"><input type="checkbox" id="chkAll" /></th>
+          <th class="col-num">#</th>
+          <th class="col-loc">Локация</th>
+          <th class="col-bc">Штрихкод</th>
+          <th class="col-qty" style="text-align:right; padding-right:6px;">Кол-во</th>
+          <th class="col-art">Артикул</th>
+          <th class="col-name">Наименование</th>
+          <th class="col-dept">Отдел</th>
+          <th class="col-lsp">LSP</th>
+          <th class="col-del"></th>
+        </tr>
+      </thead>
+      <tbody id="scanTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="statusbar" id="statusBar">
+    <div class="sb-left">
+      <span><span class="sb-dot" id="sbDot"></span><span id="sbModeText">Skaner faol • *son yoki → miqdor • QR (L...801) • Ctrl+V</span></span>
+    </div>
+    <div class="sb-right">
+      <span class="sb-stat">Количество: <b id="sbRows">0</b></span>
+      <span class="sb-stat">Сумма Кол-во: <b id="sbQty">0</b></span>
+      <span class="sb-stat">Сумма (LSP): <b id="sbSum">0</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="toast-float" id="toastFloat"></div>
+
+<script>
+const ROW_H = 26;
+const OVERSCAN = 14;
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+let currentSessionId = null;
+let currentSession = null;
+let allItems = [];
+let filteredItems = [];
+let selectedZone = "ZAL";
+let selectedTargetDept = "FMCG";
+let takenLettersMap = {};
+let selectedIds = new Set(); // Checkbox full-row selection
+let activeCell = null;       // { row: number, col: 0 (bc) | 1 (qty) }
+let selAnchor = null;        // { row: number, col: 0 | 1 }
+let cellSel = null;          // { r1, r2, c1, c2 } normalized
+let isDragging = false;
+let dragMode = "cell";       // "cell" | "row"
+let dragStartIndex = -1;
+let lastClickedIndex = -1;
+let autoScrollTimer = null;
+let lastMouseY = 0;
+let lockedBeepCooldown = 0;
+let alertAutoHideTimer = null;
+let renderScheduled = false;
+let resumeCandidateId = null;
+
+// ===== LOUD 200% NON-INTERRUPTING AUDIO (ERROR & LOCK ONLY) =====
+let audioCtx = null;
+let masterComp = null;
+let lastErrorEndTime = 0;
+
+function getAudioDest() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterComp = audioCtx.createDynamicsCompressor();
+    masterComp.threshold.setValueAtTime(-12, audioCtx.currentTime);
+    masterComp.knee.setValueAtTime(10, audioCtx.currentTime);
+    masterComp.ratio.setValueAtTime(12, audioCtx.currentTime);
+    masterComp.attack.setValueAtTime(0.002, audioCtx.currentTime);
+    masterComp.release.setValueAtTime(0.1, audioCtx.currentTime);
+    masterComp.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return { ctx: audioCtx, dest: masterComp };
+}
+
+function beepError() {
+  try {
+    const { ctx, dest } = getAudioDest();
+    // Ketma-ket skanda oldingi xato tovushi uzilmasdan to'liq chalinishi uchun navbatlaydi
+    const startAt = Math.max(ctx.currentTime, lastErrorEndTime + 0.03);
+    const tones = [
+      { f: 920, t: 0.0, d: 0.14 },
+      { f: 520, t: 0.15, d: 0.20 },
+    ];
+    tones.forEach(({ f, t, d }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(f, startAt + t);
+      gain.gain.setValueAtTime(1.0, startAt + t);
+      gain.gain.setValueAtTime(1.0, startAt + t + d - 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.01, startAt + t + d);
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(startAt + t);
+      osc.stop(startAt + t + d);
+    });
+    lastErrorEndTime = startAt + 0.36;
+  } catch (e) {}
+}
+
+function beepLocked() {
+  const nowMs = Date.now();
+  if (nowMs - lockedBeepCooldown < 320) return;
+  lockedBeepCooldown = nowMs;
+  try {
+    const { ctx, dest } = getAudioDest();
+    const now = ctx.currentTime;
+    [
+      { f: 1100, t: 0.0, d: 0.10 },
+      { f: 740, t: 0.11, d: 0.12 },
+    ].forEach(({ f, t, d }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(f, now + t);
+      gain.gain.setValueAtTime(0.95, now + t);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + t + d);
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(now + t);
+      osc.stop(now + t + d);
+    });
+  } catch (e) {}
+}
+
+// ===== HELPERS & SEMANTIC NOTIFICATIONS =====
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString("ru-RU", { maximumFractionDigits: 3 });
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+function showToast(msg) {
+  const el = document.getElementById("toastFloat");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+}
+function showAlert(html, type = "success", autoHideMs = 0) {
+  const b = document.getElementById("alertBanner");
+  clearTimeout(alertAutoHideTimer);
+  b.className = type; // info | success | warning | danger
+  document.getElementById("alertText").innerHTML = html;
+  b.style.display = "flex";
+  if (autoHideMs > 0) {
+    alertAutoHideTimer = setTimeout(() => { b.style.display = "none"; }, autoHideMs);
+  }
+}
+function hideAlert() {
+  clearTimeout(alertAutoHideTimer);
+  document.getElementById("alertBanner").style.display = "none";
+}
+function setSignal(text, type = "") {
+  const el = document.getElementById("signalBar");
+  el.className = "signal-bar" + (type ? " " + type : "");
+  el.textContent = text;
+}
+function flashBarcodeInput(cls) {
+  const inp = document.getElementById("barcodeInput");
+  inp.classList.remove("flash-ok", "flash-warn", "flash-err");
+  void inp.offsetWidth;
+  inp.classList.add(cls);
+  setTimeout(() => inp.classList.remove(cls), 420);
+}
+
+function isDeptMismatch(targetDept, itemDept, isKnown) {
+  if (!isKnown) return false;
+  const td = (targetDept || "").trim();
+  if (!td || td === "Barchasi") return false;
+  const d = (itemDept || "").toLowerCase();
+  if (!d) return true;
+  if (td === "FMCG") return !d.includes("fmcg");
+  if (td === "Игрушки + Канцтовары") return !(d.includes("игруш") || d.includes("канц") || d.includes("игр"));
+  if (td === "Одежда и обувь") return !(d.includes("одежд") || d.includes("обув"));
+  return !d.includes(td.toLowerCase());
+}
+
+// ===== HOME FORM CONTROLS =====
+function selectZone(z) {
+  selectedZone = z;
+  document.getElementById("zoneZalBtn").className = "zone-btn" + (z === "ZAL" ? " active-zal" : "");
+  document.getElementById("zoneSkladBtn").className = "zone-btn" + (z === "SKLAD" ? " active-sklad" : "");
+  document.getElementById("zalLocFields").style.display = z === "ZAL" ? "block" : "none";
+}
+
+function renderLetterGrid() {
+  const grid = document.getElementById("letterGrid");
+  const curVal = document.getElementById("locPrefixInput").value;
+  grid.innerHTML = ALPHABET.map(ch => {
+    const owner = takenLettersMap[ch];
+    const isTaken = Boolean(owner);
+    const isSel = !isTaken && curVal === ch;
+    const title = isTaken ? `${ch} band (${owner})` : `${ch} harfini tanlash`;
+    return `<button type="button" class="letter-btn ${isSel ? "active" : ""}" ${isTaken ? "disabled" : ""} title="${esc(title)}" onclick="pickLetter('${ch}')">${ch}</button>`;
+  }).join("");
+
+  const entries = Object.entries(takenLettersMap);
+  const hint = document.getElementById("takenLettersHint");
+  hint.textContent = entries.length
+    ? "Band harflar: " + entries.map(([l, emp]) => `${l} (${emp})`).join(", ")
+    : "Barcha harflar bo'sh";
+}
+
+function pickLetter(ch) {
+  if (takenLettersMap[ch]) return;
+  document.getElementById("locPrefixInput").value = ch;
+  renderLetterGrid();
+}
+
+async function refreshTakenLetters() {
+  const branch = document.getElementById("branchSelect").value;
+  if (!branch) return;
+  try {
+    const res = await fetch(`/api/taken-letters?branch=${encodeURIComponent(branch)}&target_dept=${encodeURIComponent(selectedTargetDept)}`);
+    const data = await res.json();
+    takenLettersMap = {};
+    for (const it of (data.taken || [])) takenLettersMap[it.letter] = it.employee || "band";
+    const curVal = document.getElementById("locPrefixInput").value;
+    if (curVal && takenLettersMap[curVal]) document.getElementById("locPrefixInput").value = "";
+  } catch (e) {
+    takenLettersMap = {};
+  }
+  renderLetterGrid();
+}
+
+function selectTargetDept(dept, btn) {
+  selectedTargetDept = dept;
+  document.querySelectorAll("#deptGrid .dept-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  refreshTakenLetters();
+}
+
+function dismissResumeCard() {
+  document.getElementById("resumeCard").style.display = "none";
+}
+
+// ===== LOAD META & CRASH-RESUME DETECTION =====
+async function loadMeta() {
+  const res = await fetch("/api/meta");
+  const data = await res.json();
+  const sel = document.getElementById("branchSelect");
+  sel.innerHTML = data.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+  document.getElementById("scanDateInput").value = data.today || new Date().toISOString().slice(0, 10);
+  refreshTakenLetters();
+
+  // Fix: properly read product_count / catalog_count so warning disappears immediately!
+  const prodCount = Number(data.product_count ?? data.catalog_count ?? 0);
+  const updDate = data.last_catalog_update || data.catalog_updated || "";
+  const badge = document.getElementById("catalogBadge");
+  if (prodCount > 0) {
+    badge.className = "status-pill pill-ok";
+    badge.innerHTML = `<span class="dot"></span>Baza: ${fmtNum(prodCount)} tovar${updDate ? " (" + esc(updDate) + ")" : ""}`;
+  } else {
+    badge.className = "status-pill pill-warn";
+    badge.innerHTML = `<span class="dot"></span>Дата.xlsx yuklanmagan`;
+  }
+
+  const sessions = data.recent_sessions || [];
+  const tbody = document.getElementById("recentSessionsBody");
+  if (!sessions.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Hozircha seanslar yo'q</td></tr>`;
+  } else {
+    tbody.innerHTML = sessions.map(s => `
+      <tr>
+        <td><b>${esc(s.branch)}</b> <span style="color:#64748b;font-size:11px;">${esc(s.target_dept || "")}</span></td>
+        <td>${esc(s.employee)}</td>
+        <td><span class="loc-tag ${(s.zone || "ZAL") === "SKLAD" ? "sklad" : ""}">${esc((s.zone || "ZAL") === "SKLAD" ? "SKLAD" : s.shelf)}</span></td>
+        <td style="font-weight:600;">${fmtNum(s.total_qty || 0)}</td>
+        <td>${esc(s.scan_date)}</td>
+        <td style="text-align:right;"><button class="btn btn-sm" onclick="openSession('${esc(s.session_id)}')">Ochish</button></td>
+      </tr>
+    `).join("");
+  }
+
+  // Offer auto-resume of last session after crash / Task Manager kill / X close
+  const savedLastId = localStorage.getItem("inverscan_last_session");
+  let resumeSess = sessions.find(s => s.session_id === savedLastId);
+  if (!resumeSess && sessions.length > 0 && sessions[0].scan_date === (data.today || "")) {
+    resumeSess = sessions[0];
+  }
+  const resumeCard = document.getElementById("resumeCard");
+  if (resumeSess && !currentSessionId) {
+    resumeCandidateId = resumeSess.session_id;
+    document.getElementById("resumeTitle").textContent =
+      `Oxirgi seansni davom ettirish: ${resumeSess.branch} • ${resumeSess.target_dept || "Barchasi"} • ${resumeSess.employee}`;
+    document.getElementById("resumeSub").textContent =
+      `Lokatsiya: ${(resumeSess.zone || "ZAL") === "SKLAD" ? "SKLAD" : resumeSess.shelf} | Jami: ${fmtNum(resumeSess.total_qty || 0)} dona (${fmtNum(resumeSess.row_count || 0)} qator) | Sana: ${resumeSess.scan_date}`;
+    resumeCard.style.display = "flex";
+  } else {
+    resumeCard.style.display = "none";
+  }
+}
+
+document.getElementById("btnResumeLast").addEventListener("click", () => {
+  if (resumeCandidateId) openSession(resumeCandidateId);
+});
+
+// Upload Дата.xlsx with clean info -> success/danger state transitions
+document.getElementById("btnUploadData").addEventListener("click", () => {
+  document.getElementById("dataFileInput").click();
+});
+document.getElementById("dataFileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  showAlert(`Yuklanmoqda: "${esc(file.name)}" — iltimos kuting...`, "info", 0);
+  const fd = new FormData();
+  fd.append("file", file);
+  try {
+    const res = await fetch("/api/import-data", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Yuklashda xato");
+    await loadMeta();
+    showAlert(`Baza yangilandi: ${fmtNum(data.imported)} ta tovar muvaffaqiyatli yuklandi.`, "success", 4500);
+  } catch (err) {
+    showAlert(`Yuklashda xato: ${esc(err.message)}`, "danger", 0);
+  }
+  e.target.value = "";
+});
+
+// Start Session
+document.getElementById("btnStartSession").addEventListener("click", async () => {
+  const branch = document.getElementById("branchSelect").value;
+  const employee = document.getElementById("employeeInput").value.trim();
+  const loc_prefix = document.getElementById("locPrefixInput").value.trim().toUpperCase();
+  const start_num = parseInt(document.getElementById("startNumInput").value || "1", 10);
+  const scan_date = document.getElementById("scanDateInput").value;
+
+  if (!employee) { showAlert("Xodim ismini kiriting.", "warning", 3500); return; }
+  if (selectedZone === "ZAL" && !loc_prefix) { showAlert("Zal uchun bo'sh harfni tanlang.", "warning", 3500); return; }
+
+  const res = await fetch("/api/sessions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ branch, employee, target_dept: selectedTargetDept, zone: selectedZone, loc_prefix, start_num, scan_date }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    showAlert(esc(data.detail || "Seans ochishda xato"), "danger", 5000);
+    refreshTakenLetters();
+    return;
+  }
+  hideAlert();
+  openSession(data.session_id);
+});
+
+document.getElementById("btnBackHome").addEventListener("click", () => {
+  currentSessionId = null;
+  currentSession = null;
+  allItems = [];
+  filteredItems = [];
+  selectedIds.clear();
+  document.body.classList.remove("in-session");
+  document.getElementById("sessionView").style.display = "none";
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("btnBackHome").style.display = "none";
+  document.getElementById("btnFinish").style.display = "none";
+  document.getElementById("sessionHeaderPill").style.display = "none";
+  hideAlert();
+  loadMeta();
+});
+
+// ===== SCANNER LOCK STATE =====
+function getSelectedRowIndices() {
+  if (selectedIds.size > 0) {
+    const out = [];
+    for (let i = 0; i < filteredItems.length; i++) {
+      if (selectedIds.has(filteredItems[i].id)) out.push(i);
+    }
+    return out;
+  }
+  if (cellSel) {
+    const out = [];
+    const r1 = Math.max(0, cellSel.r1);
+    const r2 = Math.min(filteredItems.length - 1, cellSel.r2);
+    for (let i = r1; i <= r2; i++) out.push(i);
+    return out;
+  }
+  return [];
+}
+
+function isScannerLocked() {
+  if (selectedIds.size > 1) return true;
+  if (cellSel) {
+    const rowSpan = cellSel.r2 - cellSel.r1 + 1;
+    const colSpan = cellSel.c2 - cellSel.c1 + 1;
+    if (rowSpan > 1 || colSpan > 1) return true;
+  }
+  return false;
+}
+
+function hasAnySelectionOrCursor() {
+  return selectedIds.size > 0 || activeCell !== null || cellSel !== null;
+}
+
+function updateScannerLockUI() {
+  const inp = document.getElementById("barcodeInput");
+  const dot = document.getElementById("sbDot");
+  const modeTxt = document.getElementById("sbModeText");
+  const delBtn = document.getElementById("btnBulkDelete");
+  const selCountBtn = document.getElementById("selCountBtn");
+
+  const selRows = getSelectedRowIndices();
+  const count = selRows.length;
+
+  if (isScannerLocked()) {
+    inp.classList.add("locked");
+    const colLabel = cellSel
+      ? (cellSel.c1 === 0 && cellSel.c2 === 0 ? "Штрихкод" : (cellSel.c1 === 1 && cellSel.c2 === 1 ? "Кол-во" : "Штрихкод + Кол-во"))
+      : "Qatorlar";
+    inp.placeholder = `Qulflandi (${count} ta — ${colLabel}) • Shtrixkodga yoki bo'sh joyga bosing`;
+    dot.classList.add("locked");
+    modeTxt.textContent = `${colLabel}: ${count} ta belgilandi • Ctrl+C nusxa • Delete o'chirish • Ochish uchun shtrixkodga yoki chetga bosing`;
+    delBtn.style.display = "inline-flex";
+    selCountBtn.textContent = count;
+    setSignal(`${colLabel} belgilandi (${count} ta) — skaner qulflandi (shtrixkodga yoki chetga bosing)`, "sig-lock");
+  } else {
+    inp.classList.remove("locked");
+    inp.placeholder = "Shtrixkod / QR (L...801) / *son / Ctrl+V";
+    dot.classList.remove("locked");
+    modeTxt.textContent = "Skaner faol • → kol-vo • ↑ jadval kursori • *son • QR (L...801) • Ctrl+V";
+    delBtn.style.display = count > 0 ? "inline-flex" : "none";
+    selCountBtn.textContent = count;
+  }
+  updateStatusBarTotals();
+}
+
+function focusBarcode() {
+  if (!currentSessionId || isScannerLocked()) return;
+  const inp = document.getElementById("barcodeInput");
+  if (document.activeElement !== inp) inp.focus();
+}
+
+function clearSelectionAndUnlock() {
+  if (!hasAnySelectionOrCursor()) return;
+  selectedIds.clear();
+  activeCell = null;
+  selAnchor = null;
+  cellSel = null;
+  lastClickedIndex = -1;
+  document.getElementById("chkAll").checked = false;
+  updateScannerLockUI();
+  scheduleVirtualRender();
+  setSignal("Skanerlashga tayyor", "");
+  focusBarcode();
+}
+
+// ===== OPEN & LOAD SESSION (FULL LOAD ONCE, THEN O(1) IN-MEMORY!) =====
+async function openSession(sessionId) {
+  currentSessionId = sessionId;
+  localStorage.setItem("inverscan_last_session", sessionId);
+  selectedIds.clear();
+  lastClickedIndex = -1;
+  document.body.classList.add("in-session");
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("sessionView").style.display = "flex";
+  document.getElementById("btnBackHome").style.display = "inline-flex";
+  document.getElementById("btnFinish").style.display = "inline-flex";
+  document.getElementById("sessionHeaderPill").style.display = "inline-flex";
+  hideAlert();
+  await reloadSessionFromServer(true);
+  focusBarcode();
+}
+
+async function reloadSessionFromServer(scrollToBottom = false) {
+  if (!currentSessionId) return;
+  const res = await fetch(`/api/sessions/${currentSessionId}`);
+  const data = await res.json();
+  if (!res.ok) { showAlert(esc(data.detail || "Seans yuklanmadi"), "danger"); return; }
+
+  currentSession = data.session;
+  allItems = data.items || [];
+  updateSessionHeaderUI();
+  recomputeKpisAndFilters(scrollToBottom);
+  updateScannerLockUI();
+}
+
+function updateSessionHeaderUI() {
+  if (!currentSession) return;
+  const tdLabel = currentSession.target_dept && currentSession.target_dept !== "Barchasi" ? ` / ${currentSession.target_dept}` : "";
+  document.getElementById("sessionHeaderPill").textContent =
+    `${currentSession.branch}${tdLabel} — ${currentSession.employee} (${currentSession.scan_date})`;
+
+  const isSklad = (currentSession.zone || "ZAL").toUpperCase() === "SKLAD";
+  const locBadge = document.getElementById("curLocBadge");
+  const btnPrev = document.getElementById("btnPrevLoc");
+  const btnNext = document.getElementById("btnNextLoc");
+  const btnSwitch = document.getElementById("btnSwitchZone");
+
+  if (isSklad) {
+    locBadge.textContent = "SKLAD";
+    locBadge.classList.add("sklad");
+    btnPrev.style.display = "none";
+    btnNext.style.display = "none";
+    btnSwitch.textContent = "Zalga o‘tish";
+    btnSwitch.className = "btn btn-primary btn-sm";
+  } else {
+    locBadge.textContent = currentSession.shelf;
+    locBadge.classList.remove("sklad");
+    btnPrev.style.display = "inline-flex";
+    btnNext.style.display = "inline-flex";
+    const nextNum = (currentSession.loc_num || 1) + 1;
+    btnNext.textContent = `Keyingi (${currentSession.loc_prefix}-${nextNum}) [F2] ▶`;
+    btnSwitch.textContent = "Skladga o‘tish";
+    btnSwitch.className = "btn btn-amber btn-sm";
+  }
+}
+
+function recomputeKpis() {
+  let totalQty = 0, unknownRows = 0, totalSum = 0;
+  for (let i = 0; i < allItems.length; i++) {
+    const it = allItems[i];
+    const q = Number(it.quantity || 0);
+    totalQty += q;
+    totalSum += q * Number(it.lsp || 0);
+    if (!it.is_known) unknownRows++;
+  }
+  document.getElementById("kpiQty").textContent = fmtNum(totalQty);
+  document.getElementById("kpiRows").textContent = fmtNum(allItems.length);
+  document.getElementById("kpiUnknown").textContent = fmtNum(unknownRows);
+  document.getElementById("kpiSum").textContent = fmtNum(totalSum);
+  const unkWrap = document.getElementById("kpiUnknownWrap");
+  unkWrap.classList.toggle("kpi-danger", unknownRows > 0);
+}
+
+function populateFilterOptions() {
+  const locSel = document.getElementById("filterLoc");
+  const deptSel = document.getElementById("filterDept");
+  const curLocVal = locSel.value;
+  const curDeptVal = deptSel.value;
+
+  const locSet = new Set();
+  const deptSet = new Set();
+  for (let i = 0; i < allItems.length; i++) {
+    if (allItems[i].location) locSet.add(allItems[i].location);
+    deptSet.add(allItems[i].department || "-");
+  }
+  const locs = [...locSet];
+  const depts = [...deptSet].sort();
+
+  locSel.innerHTML = `<option value="">Lokatsiya (${locs.length})</option>` +
+    locs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+  deptSel.innerHTML = `<option value="">Отдел (${depts.length})</option>` +
+    depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+
+  if (locSet.has(curLocVal)) locSel.value = curLocVal;
+  if (deptSet.has(curDeptVal)) deptSel.value = curDeptVal;
+}
+
+function recomputeKpisAndFilters(scrollToBottom = false) {
+  recomputeKpis();
+  populateFilterOptions();
+  applyFilters(scrollToBottom);
+}
+
+function applyFilters(scrollToBottom = false) {
+  const fLoc = document.getElementById("filterLoc").value;
+  const fDept = document.getElementById("filterDept").value;
+  const fArt = document.getElementById("filterArt").value.trim().toLowerCase();
+
+  if (!fLoc && !fDept && !fArt) {
+    filteredItems = allItems;
+  } else {
+    filteredItems = allItems.filter(it => {
+      if (fLoc && (it.location || "") !== fLoc) return false;
+      if (fDept && (it.department || "-") !== fDept) return false;
+      if (fArt && !(it.article || "").toLowerCase().includes(fArt) && !(it.barcode || "").includes(fArt) && !(it.product_name || "").toLowerCase().includes(fArt)) return false;
+      return true;
+    });
+  }
+
+  if (selectedIds.size > 0) {
+    const valid = new Set(filteredItems.map(i => i.id));
+    for (const id of [...selectedIds]) if (!valid.has(id)) selectedIds.delete(id);
+  }
+
+  if (scrollToBottom) {
+    const wrap = document.getElementById("gridWrap");
+    wrap.scrollTop = Math.max(0, filteredItems.length * ROW_H);
+  }
+  renderVirtualRows();
+  updateStatusBarTotals();
+}
+
+// ===== VIRTUALIZED TABLE RENDERER (60FPS EVEN AT 15,000+ ROWS!) =====
+const gridWrap = document.getElementById("gridWrap");
+const scanTableBody = document.getElementById("scanTableBody");
+
+function scheduleVirtualRender() {
+  if (renderScheduled) return;
+  renderScheduled = true;
+  requestAnimationFrame(() => {
+    renderScheduled = false;
+    renderVirtualRows();
+  });
+}
+
+gridWrap.addEventListener("scroll", scheduleVirtualRender, { passive: true });
+window.addEventListener("resize", scheduleVirtualRender, { passive: true });
+
+function renderVirtualRows() {
+  const total = filteredItems.length;
+  if (total === 0) {
+    scanTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Qatorlar yo'q — shtrixkod, pachka QR (L...801) skanerlang yoki Exceldan Ctrl+V qiling</td></tr>`;
+    return;
+  }
+
+  const scrollTop = gridWrap.scrollTop;
+  const viewH = gridWrap.clientHeight || 600;
+  const startIdx = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
+  const endIdx = Math.min(total - 1, Math.ceil((scrollTop + viewH) / ROW_H) + OVERSCAN);
+
+  const topPad = startIdx * ROW_H;
+  const botPad = Math.max(0, (total - 1 - endIdx) * ROW_H);
+  const targetDept = currentSession?.target_dept;
+
+  const parts = [];
+  if (topPad > 0) {
+    parts.push(`<tr class="spacer-row" style="height:${topPad}px;"><td colspan="10"></td></tr>`);
+  }
+
+  for (let idx = startIdx; idx <= endIdx; idx++) {
+    const it = filteredItems[idx];
+    const isUnknown = !it.is_known;
+    const isOtherDept = isDeptMismatch(targetDept, it.department, it.is_known);
+    const isSel = selectedIds.has(it.id);
+    const isSkladLoc = (it.location || "").toUpperCase() === "SKLAD";
+
+    let cls = "data-row";
+    if (idx % 2 === 1) cls += " zebra";
+    if (isUnknown) cls += " row-unknown";
+    else if (isOtherDept) cls += " row-other-dept";
+    if (isSel) cls += " row-selected";
+
+    parts.push(
+      `<tr data-id="${it.id}" data-idx="${idx}" class="${cls}">` +
+      `<td class="col-chk"><input type="checkbox" class="row-chk" data-id="${it.id}" ${isSel ? "checked" : ""} /></td>` +
+      `<td class="col-num">${idx + 1}</td>` +
+      `<td class="col-loc"><span class="loc-tag ${isSkladLoc ? "sklad" : ""}">${esc(it.location)}</span></td>` +
+      `<td class="col-bc${(cellSel && idx >= cellSel.r1 && idx <= cellSel.r2 && 0 >= cellSel.c1 && 0 <= cellSel.c2) ? " cell-selected" : ""}${(activeCell && activeCell.row === idx && activeCell.col === 0) ? " cell-cursor" : ""}" data-col="0"><div class="cell-copy"><span>${esc(it.barcode)}</span><button type="button" class="copy-btn" title="Nusxalash" onclick="copyText(event,'${esc(it.barcode)}')">📋</button></div></td>` +
+      `<td class="col-qty${(cellSel && idx >= cellSel.r1 && idx <= cellSel.r2 && 1 >= cellSel.c1 && 1 <= cellSel.c2) ? " cell-selected" : ""}${(activeCell && activeCell.row === idx && activeCell.col === 1) ? " cell-cursor" : ""}" data-col="1"><input type="number" step="any" min="0.001" class="qty-input" data-id="${it.id}" data-idx="${idx}" value="${it.quantity}" /></td>` +
+      `<td class="col-art"><div class="cell-copy"><span>${esc(it.article || "")}</span>${it.article ? `<button type="button" class="copy-btn" title="Nusxalash" onclick="copyText(event,'${esc(it.article)}')">📋</button>` : ""}</div></td>` +
+      `<td class="col-name" title="${esc(it.product_name)}">${esc(it.product_name)}</td>` +
+      `<td class="col-dept" title="${esc(it.department)}">${esc(it.department || "-")}</td>` +
+      `<td class="col-lsp">${fmtNum(it.lsp)}</td>` +
+      `<td class="col-del"><button type="button" class="del-btn" title="O'chirish" onclick="deleteOne(event,${it.id})">×</button></td>` +
+      `</tr>`
+    );
+  }
+
+  if (botPad > 0) {
+    parts.push(`<tr class="spacer-row" style="height:${botPad}px;"><td colspan="10"></td></tr>`);
+  }
+  scanTableBody.innerHTML = parts.join("");
+}
+
+function updateStatusBarTotals() {
+  let rows = 0, qty = 0, sum = 0;
+  const selIndices = getSelectedRowIndices();
+  if (selIndices.length > 0) {
+    for (let k = 0; k < selIndices.length; k++) {
+      const it = filteredItems[selIndices[k]];
+      if (!it) continue;
+      rows++;
+      const q = Number(it.quantity || 0);
+      qty += q;
+      sum += q * Number(it.lsp || 0);
+    }
+  } else {
+    for (let i = 0; i < filteredItems.length; i++) {
+      const it = filteredItems[i];
+      rows++;
+      const q = Number(it.quantity || 0);
+      qty += q;
+      sum += q * Number(it.lsp || 0);
+    }
+  }
+  document.getElementById("sbRows").textContent = fmtNum(rows);
+  document.getElementById("sbQty").textContent = fmtNum(qty);
+  document.getElementById("sbSum").textContent = fmtNum(sum);
+}
+
+// ===== LOCATION STEPPING =====
+async function stepLocation(action, extra = {}) {
+  if (!currentSessionId) return;
+  const res = await fetch(`/api/sessions/${currentSessionId}/location`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...extra }),
+  });
+  const data = await res.json();
+  if (!res.ok) { showToast(data.detail || "Xato"); return; }
+  currentSession.zone = data.zone;
+  currentSession.shelf = data.shelf;
+  currentSession.loc_prefix = data.loc_prefix;
+  currentSession.loc_num = data.loc_num;
+  updateSessionHeaderUI();
+  showToast(`Lokatsiya: ${data.zone === "SKLAD" ? "SKLAD" : data.shelf}`);
+  focusBarcode();
+}
+
+document.getElementById("btnNextLoc").addEventListener("click", () => stepLocation("next"));
+document.getElementById("btnPrevLoc").addEventListener("click", () => stepLocation("prev"));
+document.getElementById("btnSwitchZone").addEventListener("click", () => {
+  const isSklad = (currentSession?.zone || "ZAL").toUpperCase() === "SKLAD";
+  if (isSklad) {
+    let prefix = currentSession.loc_prefix || "";
+    if (!prefix) {
+      prefix = (prompt("Zal uchun shaxsiy harfingizni kiriting (masalan: S):", "S") || "").trim().toUpperCase();
+      if (!prefix) return;
+    }
+    stepLocation("zal", { prefix });
+  } else {
+    stepLocation("sklad");
+  }
+});
+
+// ===== FAST O(1) BARCODE / QR / *QTY / RIGHT-ARROW / BULK PASTE =====
+const barcodeInput = document.getElementById("barcodeInput");
+
+function appendItemFast(item) {
+  allItems.push(item);
+  recomputeKpis();
+  populateFilterOptions();
+  applyFilters(true);
+}
+
+async function updateLastItemQty(qty) {
+  if (!allItems.length) {
+    beepError();
+    setSignal("Miqdor o'zgartirish uchun avval tovar skanerlang", "sig-err");
+    return;
+  }
+  const lastItem = allItems[allItems.length - 1];
+  const res = await fetch(`/api/sessions/${currentSessionId}/items/${lastItem.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantity: qty }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    beepError();
+    flashBarcodeInput("flash-err");
+    setSignal(data.detail || "Miqdor xato", "sig-err");
+    return;
+  }
+  lastItem.quantity = qty;
+  flashBarcodeInput("flash-ok");
+  setSignal(`✓ ${lastItem.product_name}  ×  ${fmtNum(qty)}`, "sig-ok");
+  recomputeKpis();
+  renderVirtualRows();
+  updateStatusBarTotals();
+  focusBarcode();
+}
+
+async function submitBarcode() {
+  if (!currentSessionId) return;
+  if (selectedIds.size > 0) {
+    barcodeInput.value = "";
+    beepLocked();
+    return;
+  }
+  const raw = barcodeInput.value.trim();
+  barcodeInput.value = "";
+  if (!raw) return;
+
+  // Quick *qty syntax (e.g. *24 from numpad)
+  if (/^\*\s*\d+([.,]\d+)?$/.test(raw)) {
+    const qtyVal = parseFloat(raw.slice(1).trim().replace(",", "."));
+    if (qtyVal > 0) {
+      await updateLastItemQty(qtyVal);
+      return;
+    }
+  }
+
+  try {
+    const res = await fetch(`/api/sessions/${currentSessionId}/scan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ barcode: raw, quantity: 1, allow_unknown: true }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      beepError();
+      flashBarcodeInput("flash-err");
+      setSignal(`✕ ${data.detail || "Skanerlashda xato"}`, "sig-err");
+      return;
+    }
+    hideAlert();
+    const viaTag = data.matched_via === "qr" ? `[QR: ${data.item.article || raw}] ` : "";
+    if (data.is_known) {
+      if (isDeptMismatch(currentSession?.target_dept, data.item.department, true)) {
+        flashBarcodeInput("flash-warn");
+        setSignal(`● Boshqa otdel (${data.item.department || "-"}): ${viaTag}${data.item.product_name}  ×  ${fmtNum(data.item.quantity)}`, "sig-dept");
+      } else {
+        flashBarcodeInput("flash-ok");
+        setSignal(`✓ ${viaTag}${data.item.product_name}  ×  ${fmtNum(data.item.quantity)}  (${fmtNum(data.item.lsp)})`, "sig-ok");
+      }
+    } else {
+      beepError();
+      flashBarcodeInput("flash-err");
+      setSignal(`✕ NOMA'LUM: ${data.item.barcode} (bazada topilmadi)`, "sig-err");
+    }
+    appendItemFast(data.item);
+    focusBarcode();
+  } catch (err) {
+    beepError();
+    setSignal("✕ Lokal server bilan aloqa xatosi", "sig-err");
+  }
+}
+
+barcodeInput.addEventListener("mousedown", () => {
+  if (hasAnySelectionOrCursor()) {
+    clearSelectionAndUnlock();
+  }
+});
+
+barcodeInput.addEventListener("keydown", (e) => {
+  if (isScannerLocked()) {
+    e.preventDefault();
+    beepLocked();
+    return;
+  }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitBarcode();
+  } else if (e.key === "ArrowRight" && barcodeInput.value === "") {
+    if (!filteredItems.length) return;
+    e.preventDefault();
+    const lastIdx = filteredItems.length - 1;
+    setCellCursor(lastIdx, 1, false);
+    editQtyCellAt(lastIdx);
+  } else if (e.key === "ArrowUp" && barcodeInput.value === "") {
+    if (!filteredItems.length) return;
+    e.preventDefault();
+    barcodeInput.blur();
+    setCellCursor(filteredItems.length - 1, 0, false);
+  }
+});
+
+// Excel Bulk Paste (Ctrl+V)
+async function handleBulkPasteText(text) {
+  if (!currentSessionId || selectedIds.size > 0) return false;
+  if (!text || (!text.includes("\n") && !text.includes("\r") && !text.includes("\t"))) return false;
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return false;
+
+  const items = [];
+  for (const line of lines) {
+    const parts = line.split(/\t|;/).map(p => p.trim());
+    const bc = parts[0] || "";
+    if (!bc) continue;
+    let qty = 1;
+    if (parts.length > 1 && parts[1]) {
+      const parsed = parseFloat(parts[1].replace(/\s+/g, "").replace(",", "."));
+      if (!isNaN(parsed) && parsed > 0) qty = parsed;
+    }
+    items.push({ barcode: bc, quantity: qty });
+  }
+  if (!items.length) return false;
+
+  setSignal(`Exceldan ${fmtNum(items.length)} ta qator yuklanmoqda...`, "sig-lock");
+  try {
+    const res = await fetch(`/api/sessions/${currentSessionId}/scan-bulk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      beepError();
+      setSignal(`✕ ${data.detail || "Paste xatosi"}`, "sig-err");
+      return true;
+    }
+    if (data.unknown > 0) {
+      beepError();
+      setSignal(`Exceldan ${fmtNum(data.added)} ta qator (${fmtNum(data.total_qty)} dona) qo'shildi • ${data.unknown} ta noma'lum`, "sig-err");
+    } else {
+      flashBarcodeInput("flash-ok");
+      setSignal(`✓ Exceldan ${fmtNum(data.added)} ta qator (${fmtNum(data.total_qty)} dona) qo'shildi`, "sig-ok");
+    }
+    await reloadSessionFromServer(true);
+    focusBarcode();
+  } catch (err) {
+    beepError();
+    setSignal("✕ Ommaviy yuklashda xato", "sig-err");
+  }
+  return true;
+}
+
+barcodeInput.addEventListener("paste", async (e) => {
+  const txt = (e.clipboardData || window.clipboardData).getData("text");
+  if (txt && (txt.includes("\n") || txt.includes("\r") || txt.includes("\t"))) {
+    e.preventDefault();
+    barcodeInput.value = "";
+    await handleBulkPasteText(txt);
+  }
+});
+
+// Article manual scan
+const articleInput = document.getElementById("articleInput");
+articleInput.addEventListener("keydown", async (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const art = articleInput.value.trim();
+  if (!art || !currentSessionId) return;
+  const res = await fetch(`/api/sessions/${currentSessionId}/scan-article`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ article: art, quantity: 1 }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    beepError();
+    setSignal(`✕ ${data.detail || "Artikul topilmadi"}`, "sig-err");
+    return;
+  }
+  articleInput.value = "";
+  flashBarcodeInput("flash-ok");
+  setSignal(`✓ [Artikul ${data.item.article}] ${data.item.product_name}  ×  1`, "sig-ok");
+  appendItemFast(data.item);
+  focusBarcode();
+});
+
+// ===== INLINE QTY EDIT (O(1) MEMORY UPDATE) =====
+scanTableBody.addEventListener("keydown", async (e) => {
+  if (!e.target.classList.contains("qty-input")) return;
+  if (e.key === "Enter" || e.key === "Escape") {
+    e.preventDefault();
+    if (e.key === "Enter") await saveQtyInput(e.target);
+    e.target.blur();
+    clearSelectionAndUnlock();
+    focusBarcode();
+  }
+});
+
+scanTableBody.addEventListener("change", async (e) => {
+  if (!e.target.classList.contains("qty-input")) return;
+  await saveQtyInput(e.target);
+});
+
+async function saveQtyInput(inp) {
+  const itemId = Number(inp.dataset.id);
+  const val = parseFloat(inp.value);
+  const target = allItems.find(i => i.id === itemId);
+  if (isNaN(val) || val <= 0) {
+    beepError();
+    if (target) inp.value = target.quantity;
+    return;
+  }
+  const res = await fetch(`/api/sessions/${currentSessionId}/items/${itemId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantity: val }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    beepError();
+    setSignal(`✕ ${data.detail || "Miqdor xato"}`, "sig-err");
+    if (target) inp.value = target.quantity;
+    return;
+  }
+  if (target) target.quantity = val;
+  recomputeKpis();
+  updateStatusBarTotals();
+}
+
+// ===== DELETE SINGLE & BULK (O(1) MEMORY UPDATE) =====
+async function deleteOne(e, id) {
+  e.stopPropagation();
+  await fetch(`/api/sessions/${currentSessionId}/items/${id}`, { method: "DELETE" });
+  allItems = allItems.filter(i => i.id !== id);
+  selectedIds.delete(id);
+  recomputeKpisAndFilters(false);
+  updateScannerLockUI();
+  focusBarcode();
+}
+
+async function deleteSelectedRows() {
+  const idxs = getSelectedRowIndices();
+  if (!idxs.length || !currentSessionId) return;
+  const ids = idxs.map(i => filteredItems[i]?.id).filter(Boolean);
+  if (!ids.length) return;
+  const res = await fetch(`/api/sessions/${currentSessionId}/items/bulk-delete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids }),
+  });
+  if (res.ok) {
+    const delSet = new Set(ids);
+    allItems = allItems.filter(i => !delSet.has(i.id));
+    selectedIds.clear();
+    activeCell = null;
+    selAnchor = null;
+    cellSel = null;
+    lastClickedIndex = -1;
+    document.getElementById("chkAll").checked = false;
+    recomputeKpisAndFilters(false);
+    updateScannerLockUI();
+    setSignal(`${ids.length} ta qator o'chirildi`, "");
+    focusBarcode();
+  }
+}
+
+document.getElementById("btnBulkDelete").addEventListener("click", deleteSelectedRows);
+
+function copyText(e, txt) {
+  e.stopPropagation();
+  navigator.clipboard?.writeText(txt).then(() => showToast(`Nusxalandi: ${txt}`));
+}
+
+// ===== EXCEL-GRADE CELL CURSOR & SELECTION (Штрихкод / Кол-во) =====
+function scrollRowIntoView(rowIdx) {
+  const targetTop = rowIdx * ROW_H;
+  if (targetTop < gridWrap.scrollTop) {
+    gridWrap.scrollTop = targetTop;
+  } else if (targetTop + ROW_H > gridWrap.scrollTop + gridWrap.clientHeight - 28) {
+    gridWrap.scrollTop = Math.max(0, targetTop - gridWrap.clientHeight + ROW_H * 2 + 28);
+  }
+}
+
+function setCellCursor(rowIdx, colIdx, extendSelection = false) {
+  if (!filteredItems.length) return;
+  const r = Math.max(0, Math.min(filteredItems.length - 1, rowIdx));
+  const c = colIdx === 1 ? 1 : 0;
+  selectedIds.clear();
+  document.getElementById("chkAll").checked = false;
+
+  activeCell = { row: r, col: c };
+  if (extendSelection && selAnchor) {
+    cellSel = {
+      r1: Math.min(selAnchor.row, r),
+      r2: Math.max(selAnchor.row, r),
+      c1: Math.min(selAnchor.col, c),
+      c2: Math.max(selAnchor.col, c),
+    };
+  } else {
+    selAnchor = { row: r, col: c };
+    cellSel = { r1: r, r2: r, c1: c, c2: c };
+  }
+  scrollRowIntoView(r);
+  updateScannerLockUI();
+  renderVirtualRows();
+}
+
+function editQtyCellAt(rowIdx, initialChar = null) {
+  scrollRowIntoView(rowIdx);
+  renderVirtualRows();
+  const inp = scanTableBody.querySelector(`.qty-input[data-idx="${rowIdx}"]`);
+  if (!inp) return;
+  inp.focus();
+  if (initialChar !== null) {
+    inp.value = initialChar;
+  } else {
+    inp.select();
+  }
+}
+
+function selectRowRange(idxA, idxB) {
+  activeCell = null;
+  selAnchor = null;
+  cellSel = null;
+  selectedIds.clear();
+  const start = Math.min(idxA, idxB);
+  const end = Math.max(idxA, idxB);
+  for (let i = start; i <= end; i++) {
+    if (filteredItems[i]) selectedIds.add(filteredItems[i].id);
+  }
+  updateScannerLockUI();
+  scheduleVirtualRender();
+}
+
+function copyClipboardText(text, toastMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+  } else {
+    fallbackCopy(text, toastMsg);
+  }
+}
+function fallbackCopy(text, toastMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showToast(toastMsg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+scanTableBody.addEventListener("mousedown", (e) => {
+  if (e.target.closest(".del-btn, .copy-btn")) return;
+  const tr = e.target.closest("tr[data-idx]");
+  if (!tr) return;
+
+  const idx = Number(tr.dataset.idx);
+  const id = Number(tr.dataset.id);
+
+  // Checkbox click -> full row toggle
+  if (e.target.classList.contains("row-chk")) {
+    e.stopPropagation();
+    activeCell = null; selAnchor = null; cellSel = null;
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    lastClickedIndex = idx;
+    updateScannerLockUI();
+    scheduleVirtualRender();
+    return;
+  }
+
+  // Click on Штрихкод (data-col="0") or Кол-во (data-col="1") -> Excel Cell Cursor!
+  const tdCol = e.target.closest("td[data-col]");
+  if (tdCol) {
+    const colIdx = Number(tdCol.dataset.col);
+    // Allow normal click-to-edit inside qty-input unless Shift is held
+    if (e.target.classList.contains("qty-input") && !e.shiftKey) {
+      selectedIds.clear();
+      activeCell = { row: idx, col: 1 };
+      selAnchor = { row: idx, col: 1 };
+      cellSel = { r1: idx, r2: idx, c1: 1, c2: 1 };
+      updateScannerLockUI();
+      return;
+    }
+    barcodeInput.blur();
+    if (e.shiftKey && selAnchor) {
+      setCellCursor(idx, colIdx, true);
+    } else {
+      isDragging = true;
+      dragMode = "cell";
+      setCellCursor(idx, colIdx, false);
+    }
+    return;
+  }
+
+  // Click elsewhere on row -> full row drag/select
+  barcodeInput.blur();
+  if (e.shiftKey && lastClickedIndex >= 0) {
+    selectRowRange(lastClickedIndex, idx);
+  } else if (e.ctrlKey || e.metaKey) {
+    activeCell = null; selAnchor = null; cellSel = null;
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    lastClickedIndex = idx;
+    updateScannerLockUI();
+    scheduleVirtualRender();
+  } else {
+    isDragging = true;
+    dragMode = "row";
+    dragStartIndex = idx;
+    lastClickedIndex = idx;
+    selectRowRange(idx, idx);
+  }
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!isDragging) return;
+  lastMouseY = e.clientY;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const tr = el?.closest?.("#scanTableBody tr[data-idx]");
+  if (tr) {
+    const idx = Number(tr.dataset.idx);
+    if (dragMode === "cell" && selAnchor) {
+      const tdCol = el?.closest?.("td[data-col]");
+      const colIdx = tdCol ? Number(tdCol.dataset.col) : (activeCell ? activeCell.col : 0);
+      setCellCursor(idx, colIdx, true);
+    } else if (dragMode === "row") {
+      selectRowRange(dragStartIndex, idx);
+    }
+  }
+  if (!autoScrollTimer) {
+    autoScrollTimer = setInterval(() => {
+      if (!isDragging) { clearInterval(autoScrollTimer); autoScrollTimer = null; return; }
+      const rect = gridWrap.getBoundingClientRect();
+      if (lastMouseY < rect.top + 36) gridWrap.scrollTop -= 28;
+      else if (lastMouseY > rect.bottom - 36) gridWrap.scrollTop += 28;
+    }, 35);
+  }
+});
+
+document.addEventListener("mouseup", () => {
+  isDragging = false;
+  if (autoScrollTimer) { clearInterval(autoScrollTimer); autoScrollTimer = null; }
+});
+
+document.getElementById("chkAll").addEventListener("change", (e) => {
+  activeCell = null; selAnchor = null; cellSel = null;
+  if (e.target.checked) {
+    for (let i = 0; i < filteredItems.length; i++) selectedIds.add(filteredItems[i].id);
+  } else {
+    selectedIds.clear();
+  }
+  updateScannerLockUI();
+  scheduleVirtualRender();
+  if (!e.target.checked) focusBarcode();
+});
+
+document.addEventListener("click", (e) => {
+  if (!currentSessionId) return;
+  const inTable = e.target.closest("#scanTable");
+  const inToolbarControl = e.target.closest("button, input, select, a");
+  if (hasAnySelectionOrCursor() && !inTable && !inToolbarControl) {
+    clearSelectionAndUnlock();
+    return;
+  }
+  if (!isScannerLocked() && !inToolbarControl && !e.target.closest(".qty-input")) {
+    focusBarcode();
+  }
+});
+
+// ===== GLOBAL EXCEL KEYBOARD ENGINE =====
+document.addEventListener("keydown", (e) => {
+  if (!currentSessionId) return;
+  const tag = document.activeElement?.tagName;
+  const inEditable = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+
+  if (e.key === "F2") {
+    e.preventDefault();
+    if ((currentSession?.zone || "ZAL").toUpperCase() !== "SKLAD") stepLocation("next");
+    return;
+  }
+
+  // Ctrl+F -> quick focus filter
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+    e.preventDefault();
+    document.getElementById("filterArt").focus();
+    document.getElementById("filterArt").select();
+    return;
+  }
+
+  if (e.key === "Escape" && hasAnySelectionOrCursor()) {
+    e.preventDefault();
+    clearSelectionAndUnlock();
+    return;
+  }
+
+  if (inEditable) return;
+
+  // Excel Arrow Navigation + Shift + Ctrl+Shift Selection on Штрихкод (0) & Кол-во (1)
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key) && filteredItems.length > 0) {
+    e.preventDefault();
+    const curRow = activeCell ? activeCell.row : (filteredItems.length - 1);
+    const curCol = activeCell ? activeCell.col : 0;
+
+    let nextRow = curRow;
+    let nextCol = curCol;
+
+    if (e.key === "ArrowUp") {
+      nextRow = (e.ctrlKey || e.metaKey) ? 0 : Math.max(0, curRow - 1);
+    } else if (e.key === "ArrowDown") {
+      nextRow = (e.ctrlKey || e.metaKey) ? (filteredItems.length - 1) : Math.min(filteredItems.length - 1, curRow + 1);
+    } else if (e.key === "ArrowLeft") {
+      nextCol = 0;
+    } else if (e.key === "ArrowRight") {
+      nextCol = 1;
+    }
+
+    setCellCursor(nextRow, nextCol, e.shiftKey);
+    return;
+  }
+
+  // Enter or typing a digit on Кол-во cell -> edit immediately!
+  if (activeCell && activeCell.col === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      editQtyCellAt(activeCell.row, null);
+      return;
+    }
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      editQtyCellAt(activeCell.row, e.key);
+      return;
+    }
+  }
+
+  // Delete selected rows
+  if (e.key === "Delete" && hasAnySelectionOrCursor()) {
+    e.preventDefault();
+    deleteSelectedRows();
+    return;
+  }
+
+  // Ctrl+A -> select all in current column (or Штрихкод)
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a" && filteredItems.length > 0) {
+    e.preventDefault();
+    const col = activeCell ? activeCell.col : 0;
+    selAnchor = { row: 0, col };
+    setCellCursor(filteredItems.length - 1, col, true);
+    return;
+  }
+
+  // Ctrl+C -> Excel-ready copy (exact selected column(s) with \r\n!)
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c" && hasAnySelectionOrCursor()) {
+    e.preventDefault();
+    const lines = [];
+    if (cellSel) {
+      const r1 = Math.max(0, cellSel.r1);
+      const r2 = Math.min(filteredItems.length - 1, cellSel.r2);
+      for (let i = r1; i <= r2; i++) {
+        const it = filteredItems[i];
+        if (!it) continue;
+        if (cellSel.c1 === 0 && cellSel.c2 === 0) lines.push(`${it.barcode}`);
+        else if (cellSel.c1 === 1 && cellSel.c2 === 1) lines.push(`${it.quantity}`);
+        else lines.push(`${it.barcode}	${it.quantity}`);
+      }
+    } else {
+      for (let i = 0; i < filteredItems.length; i++) {
+        const it = filteredItems[i];
+        if (selectedIds.has(it.id)) lines.push(`${it.barcode}	${it.quantity}`);
+      }
+    }
+    if (lines.length) {
+      copyClipboardText(lines.join("\r\n"), `${lines.length} ta katak nusxalandi (Excelga Ctrl+V qiling)`);
+    }
+    return;
+  }
+
+  // Auto-capture barcode typing anywhere when unlocked (including single-cell cursor!); warn beep ONLY when multi-selected
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+    if (isScannerLocked()) {
+      e.preventDefault();
+      beepLocked();
+      return;
+    }
+    if (hasAnySelectionOrCursor()) {
+      selectedIds.clear();
+      activeCell = null;
+      selAnchor = null;
+      cellSel = null;
+      updateScannerLockUI();
+      scheduleVirtualRender();
+    }
+    barcodeInput.focus();
+  }
+});
+
+// Filters
+document.getElementById("filterLoc").addEventListener("change", () => applyFilters(false));
+document.getElementById("filterDept").addEventListener("change", () => applyFilters(false));
+document.getElementById("filterArt").addEventListener("input", () => applyFilters(false));
+document.getElementById("btnClearFilters").addEventListener("click", () => {
+  document.getElementById("filterLoc").value = "";
+  document.getElementById("filterDept").value = "";
+  document.getElementById("filterArt").value = "";
+  applyFilters(false);
+  focusBarcode();
+});
+
+// ===== FINISH & SEND TO BOT =====
+document.getElementById("btnFinish").addEventListener("click", async () => {
+  if (!currentSessionId) return;
+  const btn = document.getElementById("btnFinish");
+  btn.disabled = true;
+  btn.textContent = "Yuborilmoqda...";
+  showAlert("Fayl saqlanmoqda va botga yuborilmoqda...", "info", 0);
+  try {
+    const res = await fetch(`/api/sessions/${currentSessionId}/finish`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Yakunlashda xato");
+    if (data.uploaded) {
+      showAlert(esc(data.message || "Botga muvaffaqiyatli yuborildi!"), "success", 5000);
+    } else {
+      showAlert(
+        `${esc(data.message || "Kompyuterda saqlandi.")} <a href="${esc(data.download_url)}" download>.inv yuklab olish</a>`,
+        "warning",
+        0
+      );
+    }
+  } catch (err) {
+    showAlert(`Xato: ${esc(err.message)}`, "danger", 0);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Saqlash va yuborish";
+    focusBarcode();
+  }
+});
+
+document.getElementById("branchSelect").addEventListener("change", refreshTakenLetters);
+
+// Avtomatik saqlash va botga yuborish: faqat brauzer/dastur yopilganda
+window.addEventListener("beforeunload", () => {
+  if (currentSessionId && allItems.length > 0 && navigator.sendBeacon) {
+    navigator.sendBeacon(`/api/sessions/${currentSessionId}/auto-sync`);
+  }
+});
+
+async function syncCatalogOnStartup() {
+  const startBtn = document.getElementById("btnStartSession");
+  const badge = document.getElementById("catalogBadge");
+  showAlert("Botdan tovarlar bazasi tekshirilmoqda...", "info", 0);
+  if (startBtn) startBtn.disabled = true;
+  try {
+    const res = await fetch("/api/catalog/sync", { method: "POST" });
+    const data = await res.json();
+    if (data.status === "updated") {
+      await loadMeta();
+      showAlert(`Tovarlar bazasi botdan avtomatik yangilandi: ${fmtNum(data.count)} ta tovar (${esc(data.updated_at || "")}).`, "success", 5000);
+    } else if (data.status === "up_to_date") {
+      hideAlert();
+      if (badge) badge.title = `Bot bilan sinxron (${data.updated_at || ""})`;
+    } else {
+      hideAlert();
+    }
+  } catch (e) {
+    hideAlert();
+  } finally {
+    if (startBtn) startBtn.disabled = false;
+  }
+}
+
+// Init
+loadMeta().then(() => syncCatalogOnStartup());
+</script>
+</body>
+</html>
