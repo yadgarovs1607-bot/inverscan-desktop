@@ -1,17 +1,20 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_all
+
+webview_datas, webview_binaries, webview_hiddenimports = collect_all('webview')
 
 block_cipher = None
 
 a = Analysis(
     ['app.py'],
     pathex=[],
-    binaries=[],
+    binaries=webview_binaries,
     datas=[
         ('templates', 'templates'),
         ('config.json', '.'),
         ('LICENSE', '.'),
         ('assets', 'assets'),
-    ],
+    ] + webview_datas,
     hiddenimports=[
         'uvicorn.logging',
         'uvicorn.loops',
@@ -28,7 +31,7 @@ a = Analysis(
         'pydantic',
         'multipart',
         'webview',
-    ],
+    ] + webview_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

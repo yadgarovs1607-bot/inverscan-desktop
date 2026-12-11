@@ -49,7 +49,20 @@ else:
 BASE_DIR = DATA_DIR
 DB_PATH = DATA_DIR / "scanner_local.db"
 EXPORTS_DIR = DATA_DIR / "exports"
-TEMPLATE_PATH = BUNDLE_DIR / "templates" / "index.html"
+def _find_template_path() -> Path:
+    candidates = [
+        BUNDLE_DIR / "templates" / "index.html",
+        EXE_DIR / "templates" / "index.html",
+        EXE_DIR / "_internal" / "templates" / "index.html",
+        Path(__file__).resolve().parent / "templates" / "index.html",
+    ]
+    for p in candidates:
+        if p.exists():
+            return p
+    return candidates[0]
+
+
+TEMPLATE_PATH = _find_template_path()
 
 if (DATA_DIR / "config.json").exists():
     CONFIG_PATH = DATA_DIR / "config.json"
@@ -385,7 +398,13 @@ class BulkScanInput(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return TEMPLATE_PATH.read_text(encoding="utf-8")
+    tpl = _find_template_path()
+    if not tpl.exists():
+        return HTMLResponse(
+            f"<h3>InverScan shabloni topilmadi</h3><p>Tekshirilgan yo'l: {tpl}</p>",
+            status_code=500,
+        )
+    return tpl.read_text(encoding="utf-8")
 
 
 @app.get("/api/meta")
@@ -1303,12 +1322,24 @@ def _open_app_window_fallback(url: str) -> None:
     webbrowser.open(url)
 
 
+def _is_inverscan_healthy(port: int) -> bool:
+    try:
+        r = requests.get(f"http://127.0.0.1:{port}/api/meta", timeout=1.0)
+        return r.status_code == 200 and "branches" in r.text
+    except Exception:
+        return False
+
+
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "8000"))
-    url = f"http://127.0.0.1:{port}"
-    if _is_port_open("127.0.0.1", port):
-        _open_app_window_fallback(url)
+    base_port = int(os.environ.get("PORT", "8000"))
+    if _is_port_open("127.0.0.1", base_port) and _is_inverscan_healthy(base_port):
+        _open_app_window_fallback(f"http://127.0.0.1:{base_port}")
         sys.exit(0)
+
+    port = base_port
+    while _is_port_open("127.0.0.1", port) and port < base_port + 50:
+        port += 1
+    url = f"http://127.0.0.1:{port}"
 
     def _run_server():
         uvicorn.run(
@@ -1349,7 +1380,11 @@ if __name__ == "__main__":
             webview.start(**start_kwargs)
             _sync_active_on_exit()
             os._exit(0)
-        except Exception:
+        except Exception as exc:
+            try:
+                (DATA_DIR / "startup.log").write_text(f"pywebview fallback: {exc}\n", encoding="utf-8")
+            except Exception:
+                pass
             # Agar eski Windows 10 da WebView2 topilmasa, tabsiz Edge/Chrome --app oynasiga o'tadi
             _open_app_window_fallback(url)
             srv_thread.join()
