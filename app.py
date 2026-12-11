@@ -492,7 +492,7 @@ def sync_catalog_from_bot():
 
     base_url = upload_url.rsplit("/api/", 1)[0]
     try:
-        v_resp = requests.get(f"{base_url}/api/catalog/version", timeout=12)
+        v_resp = requests.get(f"{base_url}/api/catalog/version", timeout=65)
         if v_resp.status_code != 200:
             return {"status": "offline", "count": local_count}
         meta = v_resp.json()
@@ -507,7 +507,7 @@ def sync_catalog_from_bot():
                 "updated_at": meta.get("updated_at", ""),
             }
 
-        dl_resp = requests.get(f"{base_url}/api/catalog/download", timeout=90)
+        dl_resp = requests.get(f"{base_url}/api/catalog/download", timeout=120)
         if dl_resp.status_code != 200:
             return {"status": "offline", "count": local_count}
         count = import_catalog_tsv_gz(dl_resp.content, remote_ver, meta.get("updated_at", ""))
@@ -1283,16 +1283,76 @@ def _is_port_open(host: str, port: int) -> bool:
         return False
 
 
+def _open_app_window_fallback(url: str) -> None:
+    """Edge/Chrome --app rejimida (tabsiz alohida oyna) yoki oddiy brauzerda ochish."""
+    import subprocess
+    candidates = [
+        os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+        os.path.join(os.environ.get("ProgramFiles", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+        os.path.join(os.environ.get("ProgramFiles", ""), "Google", "Chrome", "Application", "chrome.exe"),
+        os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Google", "Chrome", "Application", "chrome.exe"),
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Google", "Chrome", "Application", "chrome.exe"),
+    ]
+    for exe in candidates:
+        if exe and os.path.exists(exe):
+            try:
+                subprocess.Popen([exe, f"--app={url}", "--start-maximized"])
+                return
+            except Exception:
+                pass
+    webbrowser.open(url)
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
     url = f"http://127.0.0.1:{port}"
     if _is_port_open("127.0.0.1", port):
-        webbrowser.open(url)
+        _open_app_window_fallback(url)
         sys.exit(0)
-    threading.Timer(1.2, lambda: webbrowser.open(url)).start()
-    uvicorn.run(
-        app,
-        host="127.0.0.1",
-        port=port,
-        log_config=None if IS_FROZEN else uvicorn.config.LOGGING_CONFIG,
-    )
+
+    def _run_server():
+        uvicorn.run(
+            app,
+            host="127.0.0.1",
+            port=port,
+            log_config=None if IS_FROZEN else uvicorn.config.LOGGING_CONFIG,
+        )
+
+    use_native_window = False
+    try:
+        import webview  # type: ignore
+        use_native_window = True
+    except ImportError:
+        use_native_window = False
+
+    if use_native_window:
+        srv_thread = threading.Thread(target=_run_server, daemon=True)
+        srv_thread.start()
+        for _ in range(50):
+            if _is_port_open("127.0.0.1", port):
+                break
+            time.sleep(0.1)
+        try:
+            webview.settings["ALLOW_DOWNLOADS"] = True
+            icon_candidate = BUNDLE_DIR / "assets" / "inverscan.ico"
+            win_kwargs = {
+                "width": 1360,
+                "height": 840,
+                "min_size": (1024, 680),
+                "maximized": True,
+                "confirm_close": False,
+            }
+            webview.create_window("InverScan", url, **win_kwargs)
+            start_kwargs = {}
+            if icon_candidate.exists():
+                start_kwargs["icon"] = str(icon_candidate)
+            webview.start(**start_kwargs)
+            _sync_active_on_exit()
+            os._exit(0)
+        except Exception:
+            # Agar eski Windows 10 da WebView2 topilmasa, tabsiz Edge/Chrome --app oynasiga o'tadi
+            _open_app_window_fallback(url)
+            srv_thread.join()
+    else:
+        threading.Timer(1.2, lambda: _open_app_window_fallback(url)).start()
+        _run_server()

@@ -10,6 +10,7 @@ a = Analysis(
         ('templates', 'templates'),
         ('config.json', '.'),
         ('LICENSE', '.'),
+        ('assets', 'assets'),
     ],
     hiddenimports=[
         'uvicorn.logging',
@@ -26,6 +27,7 @@ a = Analysis(
         'openpyxl',
         'pydantic',
         'multipart',
+        'webview',
     ],
     hookspath=[],
     hooksconfig={},
