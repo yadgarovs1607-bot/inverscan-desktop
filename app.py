@@ -522,8 +522,12 @@ def sync_catalog_from_bot():
 
     base_url = upload_url.rsplit("/api/", 1)[0]
     try:
+        v_resp = requests.get(f"{base_url}/api/catalog/version", timeout=65)
+        if v_resp.status_code != 200:
+            return {"status": "offline", "count": local_count}
+        # Server endi uyg'oq — filiallar ro'yxatini darhol sinxronlaymiz
         try:
-            br_resp = requests.get(f"{base_url}/api/branches", timeout=20)
+            br_resp = requests.get(f"{base_url}/api/branches", timeout=25)
             if br_resp.status_code == 200:
                 br_data = br_resp.json().get("branches")
                 if isinstance(br_data, list) and br_data:
@@ -536,9 +540,6 @@ def sync_catalog_from_bot():
                     conn_b.close()
         except Exception:
             pass
-        v_resp = requests.get(f"{base_url}/api/catalog/version", timeout=65)
-        if v_resp.status_code != 200:
-            return {"status": "offline", "count": local_count}
         meta = v_resp.json()
         remote_ver = (meta.get("version") or "").strip()
         if not remote_ver:

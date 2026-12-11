@@ -2312,6 +2312,7 @@ async function syncCatalogOnStartup() {
       hideAlert();
       await loadMeta(); if (badge) badge.title = `Синхронизировано с ботом (${data.updated_at || ""})`;
     } else if (data.status === "no_remote") {
+      await loadMeta();
       showAlert("В боте ещё нет Дата.xlsx. Загрузите в бот или вручную.", "warning", 5000);
     } else {
       showAlert("Сервер бота не отвечает — локальный режим.", "warning", 4000);
