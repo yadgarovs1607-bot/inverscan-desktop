@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="ru">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -731,14 +731,14 @@
 <div class="menubar" id="topMenubar">
   <div class="menubar-left">
     <div class="brand"><span class="brand-mark">IS</span>InverScan</div>
-    <span class="status-pill" id="catalogBadge"><span class="dot"></span>Baza tekshirilmoqda...</span>
+    <span class="status-pill" id="catalogBadge"><span class="dot"></span>Проверка базы...</span>
     <span class="status-pill pill-session" id="sessionHeaderPill" style="display:none;"></span>
   </div>
   <div class="menubar-right">
     <input type="file" id="dataFileInput" accept=".xlsx,.csv" style="display:none;" />
-    <button class="btn" id="btnUploadData" title="Дата.xlsx yoki .csv bazasini yangilash">Дата yuklash</button>
-    <button class="btn" id="btnBackHome" style="display:none;">Bosh sahifa</button>
-    <button class="btn btn-green" id="btnFinish" style="display:none;">Saqlash va yuborish</button>
+    <button class="btn" id="btnUploadData" title="Загрузить базу Дата.xlsx или .csv">Загрузить Дата</button>
+    <button class="btn" id="btnBackHome" style="display:none;">Главная</button>
+    <button class="btn btn-green" id="btnFinish" style="display:none;">Сохранить и отправить</button>
   </div>
 </div>
 
@@ -753,81 +753,81 @@
   <!-- Crash / Reopen Auto-Resume Card -->
   <div id="resumeCard">
     <div class="resume-info">
-      <div class="resume-title" id="resumeTitle">Oxirgi seans topildi</div>
+      <div class="resume-title" id="resumeTitle">Найден последний сеанс</div>
       <div class="resume-sub" id="resumeSub"></div>
     </div>
     <div class="resume-actions">
-      <button class="btn btn-primary" id="btnResumeLast">▶ Davom ettirish</button>
-      <button class="btn" onclick="dismissResumeCard()">Yangi boshlash</button>
+      <button class="btn btn-primary" id="btnResumeLast">▶ Продолжить</button>
+      <button class="btn" onclick="dismissResumeCard()">Начать новый</button>
     </div>
   </div>
 
   <div class="home-grid">
     <div class="panel">
-      <div class="panel-header">Yangi inventarizatsiya seansi</div>
+      <div class="panel-header">Новый сеанс инвентаризации</div>
       <div class="panel-body">
         <div class="form-row">
-          <label>Filial</label>
+          <label>Филиал</label>
           <select id="branchSelect"></select>
         </div>
         <div class="form-row">
-          <label>Xodim ismi</label>
-          <input type="text" id="employeeInput" class="input" placeholder="Masalan: abdulloh" />
+          <label>Сотрудник</label>
+          <input type="text" id="employeeInput" class="input" placeholder="Сотрудник" />
         </div>
         <div class="form-row">
-          <label>Bugungi otdel (Отдел)</label>
+          <label>Отдел</label>
           <div class="dept-grid" id="deptGrid">
             <button type="button" class="dept-btn active" onclick="selectTargetDept('FMCG', this)">FMCG</button>
             <button type="button" class="dept-btn" onclick="selectTargetDept('Игрушки + Канцтовары', this)">Игрушки + Канцтовары</button>
             <button type="button" class="dept-btn" onclick="selectTargetDept('Одежда и обувь', this)">Одежда и обувь</button>
-            <button type="button" class="dept-btn" onclick="selectTargetDept('Barchasi', this)">Barchasi</button>
+            <button type="button" class="dept-btn" onclick="selectTargetDept('Все отделы', this)">Все отделы</button>
           </div>
         </div>
         <div class="form-row">
-          <label>Hudud</label>
+          <label>Зона</label>
           <div class="zone-toggle">
-            <button type="button" class="zone-btn active-zal" id="zoneZalBtn" onclick="selectZone('ZAL')">Zal (Polkali)</button>
-            <button type="button" class="zone-btn" id="zoneSkladBtn" onclick="selectZone('SKLAD')">Sklad (Polkasiz)</button>
+            <button type="button" class="zone-btn active-zal" id="zoneZalBtn" onclick="selectZone('ZAL')">Зал (по стеллажам)</button>
+            <button type="button" class="zone-btn" id="zoneSkladBtn" onclick="selectZone('SKLAD')">Склад (без стеллажей)</button>
           </div>
         </div>
         <div id="zalLocFields">
           <div class="form-row">
-            <label>Shaxsiy harfni tanlang (band harflar yopiq)</label>
+            <label>Буква локации</label>
             <input type="hidden" id="locPrefixInput" value="" />
             <div class="letter-grid" id="letterGrid"></div>
             <div class="taken-hint" id="takenLettersHint"></div>
           </div>
           <div class="form-row">
-            <label>Boshlang‘ich polka №</label>
+            <label>Начальный стеллаж №</label>
             <input type="number" id="startNumInput" class="input" value="1" min="1" style="width:120px;" />
           </div>
         </div>
         <div class="form-row">
-          <label>Sana</label>
+          <label>Дата</label>
           <input type="date" id="scanDateInput" class="input" />
         </div>
         <button class="btn btn-primary" id="btnStartSession" style="width:100%; height:34px; justify-content:center; font-size:13px;">
-          ▶ Seansni boshlash
+          ▶ Начать сеанс
         </button>
       </div>
     </div>
 
     <div class="panel">
-      <div class="panel-header">Oxirgi seanslar (davom ettirish)</div>
+      <div class="panel-header">Последние сеансы</div>
       <div class="panel-body" style="padding:0;">
         <table class="sessions-table">
           <thead>
             <tr>
-              <th>Filial / Otdel</th>
-              <th>Xodim</th>
-              <th>Lokatsiya</th>
-              <th>Dona</th>
-              <th>Sana</th>
+              <th>Филиал / Отдел</th>
+              <th>Сотрудник</th>
+              <th>Локация</th>
+              <th>Шт.</th>
+              <th>Дата</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="recentSessionsBody">
-            <tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Yuklanmoqda...</td></tr>
+            <tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Загрузка...</td></tr>
           </tbody>
         </table>
       </div>
@@ -840,9 +840,9 @@
   <div class="toolbar" id="workToolbar">
     <div class="tb-group">
       <span class="loc-badge" id="curLocBadge">K-1</span>
-      <button class="btn btn-sm" id="btnPrevLoc" title="Oldingi polka">◀</button>
-      <button class="btn btn-primary btn-sm" id="btnNextLoc" title="Keyingi polkaga o'tish (F2)">Keyingi [F2] ▶</button>
-      <button class="btn btn-amber btn-sm" id="btnSwitchZone" title="Zal va Sklad orasida o'tish">Skladga o‘tish</button>
+      <button class="btn btn-sm" id="btnPrevLoc" title="Предыдущий стеллаж">◀</button>
+      <button class="btn btn-primary btn-sm" id="btnNextLoc" title="Следующий стеллаж (F2)">След. [F2] ▶</button>
+      <button class="btn btn-amber btn-sm" id="btnSwitchZone" title="Переключение Зал / Склад">На склад</button>
     </div>
 
     <div class="tb-group scan-box">
@@ -850,34 +850,34 @@
         type="text"
         id="barcodeInput"
         class="barcode-input"
-        placeholder="Shtrixkod / QR (L...801) / *son / Ctrl+V"
+        placeholder="Штрихкод"
         autocomplete="off"
       />
       <input
         type="text"
         id="articleInput"
         class="article-input"
-        placeholder="Artikul + Enter"
+        placeholder="Артикул"
         autocomplete="off"
       />
     </div>
 
     <div class="kpi-strip">
-      <div class="kpi-chip"><span class="k-lbl">Dona:</span><span class="k-val" id="kpiQty">0</span></div>
-      <div class="kpi-chip"><span class="k-lbl">Qator:</span><span class="k-val" id="kpiRows">0</span></div>
-      <div class="kpi-chip" id="kpiUnknownWrap"><span class="k-lbl">Noma’lum:</span><span class="k-val" id="kpiUnknown">0</span></div>
+      <div class="kpi-chip"><span class="k-lbl">Шт.:</span><span class="k-val" id="kpiQty">0</span></div>
+      <div class="kpi-chip"><span class="k-lbl">Строк:</span><span class="k-val" id="kpiRows">0</span></div>
+      <div class="kpi-chip" id="kpiUnknownWrap"><span class="k-lbl">Неизв.:</span><span class="k-val" id="kpiUnknown">0</span></div>
       <div class="kpi-chip"><span class="k-lbl">LSP:</span><span class="k-val" id="kpiSum">0</span></div>
     </div>
   </div>
 
   <div class="subbar" id="subToolbar">
-    <div class="signal-bar" id="signalBar">Skanerlashga tayyor — shtrixkod, pachka QR (L...801), *son yoki Exceldan Ctrl+V</div>
+    <div class="signal-bar" id="signalBar">Готов к сканированию</div>
     <div class="filter-bar">
-      <button class="btn btn-danger btn-sm" id="btnBulkDelete" style="display:none;">O‘chirish (<span id="selCountBtn">0</span>)</button>
-      <select id="filterLoc" title="Lokatsiya filtri"><option value="">Lokatsiya: Barchasi</option></select>
-      <select id="filterDept" title="Otdel filtri"><option value="">Отдел: Barchasi</option></select>
-      <input type="text" id="filterArt" placeholder="Artikul filtr..." />
-      <button class="btn btn-sm" id="btnClearFilters" title="Filtrlarni tozalash">✕</button>
+      <button class="btn btn-danger btn-sm" id="btnBulkDelete" style="display:none;">Удалить (<span id="selCountBtn">0</span>)</button>
+      <select id="filterLoc" title="Фильтр по локации"><option value="">Локация: Все</option></select>
+      <select id="filterDept" title="Фильтр по отделу"><option value="">Отдел: Все</option></select>
+      <input type="text" id="filterArt" placeholder="Поиск" />
+      <button class="btn btn-sm" id="btnClearFilters" title="Сбросить фильтры">✕</button>
     </div>
   </div>
 
@@ -904,7 +904,7 @@
 
   <div class="statusbar" id="statusBar">
     <div class="sb-left">
-      <span><span class="sb-dot" id="sbDot"></span><span id="sbModeText">Skaner faol • *son yoki → miqdor • QR (L...801) • Ctrl+V</span></span>
+      <span><span class="sb-dot" id="sbDot"></span><span id="sbModeText">Сканер активен</span></span>
     </div>
     <div class="sb-right">
       <span class="sb-stat">Количество: <b id="sbRows">0</b></span>
@@ -1058,7 +1058,7 @@ function flashBarcodeInput(cls) {
 function isDeptMismatch(targetDept, itemDept, isKnown) {
   if (!isKnown) return false;
   const td = (targetDept || "").trim();
-  if (!td || td === "Barchasi") return false;
+  if (!td || td === "Barchasi" || td === "Все отделы") return false;
   const d = (itemDept || "").toLowerCase();
   if (!d) return true;
   if (td === "FMCG") return !d.includes("fmcg");
@@ -1082,7 +1082,7 @@ function renderLetterGrid() {
     const owner = takenLettersMap[ch];
     const isTaken = Boolean(owner);
     const isSel = !isTaken && curVal === ch;
-    const title = isTaken ? `${ch} band (${owner})` : `${ch} harfini tanlash`;
+    const title = isTaken ? `${ch} занята (${owner})` : `Выбрать букву ${ch}`;
     return `<button type="button" class="letter-btn ${isSel ? "active" : ""}" ${isTaken ? "disabled" : ""} title="${esc(title)}" onclick="pickLetter('${ch}')">${ch}</button>`;
   }).join("");
 
@@ -1106,7 +1106,7 @@ async function refreshTakenLetters() {
     const res = await fetch(`/api/taken-letters?branch=${encodeURIComponent(branch)}&target_dept=${encodeURIComponent(selectedTargetDept)}`);
     const data = await res.json();
     takenLettersMap = {};
-    for (const it of (data.taken || [])) takenLettersMap[it.letter] = it.employee || "band";
+    for (const it of (data.taken || [])) takenLettersMap[it.letter] = it.employee || "занята";
     const curVal = document.getElementById("locPrefixInput").value;
     if (curVal && takenLettersMap[curVal]) document.getElementById("locPrefixInput").value = "";
   } catch (e) {
@@ -1120,6 +1120,26 @@ function selectTargetDept(dept, btn) {
   document.querySelectorAll("#deptGrid .dept-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   refreshTakenLetters();
+}
+
+async function deleteSession(e, sessionId, branch, employee) {
+  e.stopPropagation();
+  if (!confirm(`Удалить сеанс ${branch} (${employee})? Все строки этого сеанса на этом ПК будут удалены.`)) return;
+  try {
+    const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      showAlert(esc(d.detail || "Не удалось удалить сеанс"), "danger", 4000);
+      return;
+    }
+    if (localStorage.getItem("inverscan_last_session") === sessionId) {
+      localStorage.removeItem("inverscan_last_session");
+    }
+    showAlert(`Сеанс ${esc(branch)} (${esc(employee)}) удалён.`, "success", 3000);
+    await loadMeta();
+  } catch (err) {
+    showAlert("Ошибка при удалении сеанса.", "danger", 4000);
+  }
 }
 
 function dismissResumeCard() {
@@ -1141,25 +1161,28 @@ async function loadMeta() {
   const badge = document.getElementById("catalogBadge");
   if (prodCount > 0) {
     badge.className = "status-pill pill-ok";
-    badge.innerHTML = `<span class="dot"></span>Baza: ${fmtNum(prodCount)} tovar${updDate ? " (" + esc(updDate) + ")" : ""}`;
+    badge.innerHTML = `<span class="dot"></span>База: ${fmtNum(prodCount)} поз.${updDate ? " (" + esc(updDate) + ")" : ""}`;
   } else {
     badge.className = "status-pill pill-warn";
-    badge.innerHTML = `<span class="dot"></span>Дата.xlsx yuklanmagan`;
+    badge.innerHTML = `<span class="dot"></span>Дата.xlsx не загружена`;
   }
 
   const sessions = data.recent_sessions || [];
   const tbody = document.getElementById("recentSessionsBody");
   if (!sessions.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Hozircha seanslar yo'q</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Сеансов пока нет</td></tr>`;
   } else {
     tbody.innerHTML = sessions.map(s => `
       <tr>
         <td><b>${esc(s.branch)}</b> <span style="color:#64748b;font-size:11px;">${esc(s.target_dept || "")}</span></td>
         <td>${esc(s.employee)}</td>
-        <td><span class="loc-tag ${(s.zone || "ZAL") === "SKLAD" ? "sklad" : ""}">${esc((s.zone || "ZAL") === "SKLAD" ? "SKLAD" : s.shelf)}</span></td>
+        <td><span class="loc-tag ${(s.zone || "ZAL") === "SKLAD" ? "sklad" : ""}">${esc((s.zone || "ZAL") === "SKLAD" ? "СКЛАД" : s.shelf)}</span></td>
         <td style="font-weight:600;">${fmtNum(s.total_qty || 0)}</td>
         <td>${esc(s.scan_date)}</td>
-        <td style="text-align:right;"><button class="btn btn-sm" onclick="openSession('${esc(s.session_id)}')">Ochish</button></td>
+        <td style="text-align:right; white-space:nowrap;">
+          <button class="btn btn-sm" onclick="openSession('${esc(s.session_id)}')">Открыть</button>
+          <button class="btn btn-sm btn-danger" title="Удалить сеанс" onclick="deleteSession(event,'${esc(s.session_id)}','${esc(s.branch)}','${esc(s.employee)}')">✕</button>
+        </td>
       </tr>
     `).join("");
   }
@@ -1174,9 +1197,9 @@ async function loadMeta() {
   if (resumeSess && !currentSessionId) {
     resumeCandidateId = resumeSess.session_id;
     document.getElementById("resumeTitle").textContent =
-      `Oxirgi seansni davom ettirish: ${resumeSess.branch} • ${resumeSess.target_dept || "Barchasi"} • ${resumeSess.employee}`;
+      `Продолжить последний сеанс: ${resumeSess.branch} • ${resumeSess.target_dept || "Все отделы"} • ${resumeSess.employee}`;
     document.getElementById("resumeSub").textContent =
-      `Lokatsiya: ${(resumeSess.zone || "ZAL") === "SKLAD" ? "SKLAD" : resumeSess.shelf} | Jami: ${fmtNum(resumeSess.total_qty || 0)} dona (${fmtNum(resumeSess.row_count || 0)} qator) | Sana: ${resumeSess.scan_date}`;
+      `Локация: ${(resumeSess.zone || "ZAL") === "SKLAD" ? "СКЛАД" : resumeSess.shelf} | Итого: ${fmtNum(resumeSess.total_qty || 0)} шт. (${fmtNum(resumeSess.row_count || 0)} строк) | Дата: ${resumeSess.scan_date}`;
     resumeCard.style.display = "flex";
   } else {
     resumeCard.style.display = "none";
@@ -1194,17 +1217,17 @@ document.getElementById("btnUploadData").addEventListener("click", () => {
 document.getElementById("dataFileInput").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  showAlert(`Yuklanmoqda: "${esc(file.name)}" — iltimos kuting...`, "info", 0);
+  showAlert(`Загрузка: "${esc(file.name)}" — подождите...`, "info", 0);
   const fd = new FormData();
   fd.append("file", file);
   try {
     const res = await fetch("/api/import-data", { method: "POST", body: fd });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Yuklashda xato");
+    if (!res.ok) throw new Error(data.detail || "Ошибка загрузки");
     await loadMeta();
-    showAlert(`Baza yangilandi: ${fmtNum(data.imported)} ta tovar muvaffaqiyatli yuklandi.`, "success", 4500);
+    showAlert(`База обновлена: загружено ${fmtNum(data.imported)} товаров.`, "success", 4500);
   } catch (err) {
-    showAlert(`Yuklashda xato: ${esc(err.message)}`, "danger", 0);
+    showAlert(`Ошибка загрузки: ${esc(err.message)}`, "danger", 0);
   }
   e.target.value = "";
 });
@@ -1217,8 +1240,8 @@ document.getElementById("btnStartSession").addEventListener("click", async () =>
   const start_num = parseInt(document.getElementById("startNumInput").value || "1", 10);
   const scan_date = document.getElementById("scanDateInput").value;
 
-  if (!employee) { showAlert("Xodim ismini kiriting.", "warning", 3500); return; }
-  if (selectedZone === "ZAL" && !loc_prefix) { showAlert("Zal uchun bo'sh harfni tanlang.", "warning", 3500); return; }
+  if (!employee) { showAlert("Введите имя сотрудника.", "warning", 3500); return; }
+  if (selectedZone === "ZAL" && !loc_prefix) { showAlert("Выберите свободную букву для зала.", "warning", 3500); return; }
 
   const res = await fetch("/api/sessions", {
     method: "POST",
@@ -1227,7 +1250,7 @@ document.getElementById("btnStartSession").addEventListener("click", async () =>
   });
   const data = await res.json();
   if (!res.ok) {
-    showAlert(esc(data.detail || "Seans ochishda xato"), "danger", 5000);
+    showAlert(esc(data.detail || "Ошибка открытия сеанса"), "danger", 5000);
     refreshTakenLetters();
     return;
   }
@@ -1298,18 +1321,18 @@ function updateScannerLockUI() {
     inp.classList.add("locked");
     const colLabel = cellSel
       ? (cellSel.c1 === 0 && cellSel.c2 === 0 ? "Штрихкод" : (cellSel.c1 === 1 && cellSel.c2 === 1 ? "Кол-во" : "Штрихкод + Кол-во"))
-      : "Qatorlar";
-    inp.placeholder = `Qulflandi (${count} ta — ${colLabel}) • Shtrixkodga yoki bo'sh joyga bosing`;
+      : "Строки";
+    inp.placeholder = "Заблокировано — нажмите сюда";
     dot.classList.add("locked");
-    modeTxt.textContent = `${colLabel}: ${count} ta belgilandi • Ctrl+C nusxa • Delete o'chirish • Ochish uchun shtrixkodga yoki chetga bosing`;
+    modeTxt.textContent = `${colLabel}: выбрано ${count} • Ctrl+C копировать • Delete удалить`;
     delBtn.style.display = "inline-flex";
     selCountBtn.textContent = count;
-    setSignal(`${colLabel} belgilandi (${count} ta) — skaner qulflandi (shtrixkodga yoki chetga bosing)`, "sig-lock");
+    setSignal(`Выбрано (${count}) — сканер заблокирован`, "sig-lock");
   } else {
     inp.classList.remove("locked");
-    inp.placeholder = "Shtrixkod / QR (L...801) / *son / Ctrl+V";
+    inp.placeholder = "Штрихкод";
     dot.classList.remove("locked");
-    modeTxt.textContent = "Skaner faol • → kol-vo • ↑ jadval kursori • *son • QR (L...801) • Ctrl+V";
+    modeTxt.textContent = "Сканер активен • → кол-во • ↑ курсор • *число • Ctrl+V";
     delBtn.style.display = count > 0 ? "inline-flex" : "none";
     selCountBtn.textContent = count;
   }
@@ -1332,7 +1355,7 @@ function clearSelectionAndUnlock() {
   document.getElementById("chkAll").checked = false;
   updateScannerLockUI();
   scheduleVirtualRender();
-  setSignal("Skanerlashga tayyor", "");
+  setSignal("Готов к сканированию", "");
   focusBarcode();
 }
 
@@ -1357,7 +1380,7 @@ async function reloadSessionFromServer(scrollToBottom = false) {
   if (!currentSessionId) return;
   const res = await fetch(`/api/sessions/${currentSessionId}`);
   const data = await res.json();
-  if (!res.ok) { showAlert(esc(data.detail || "Seans yuklanmadi"), "danger"); return; }
+  if (!res.ok) { showAlert(esc(data.detail || "Не удалось загрузить сеанс"), "danger"); return; }
 
   currentSession = data.session;
   allItems = data.items || [];
@@ -1368,7 +1391,7 @@ async function reloadSessionFromServer(scrollToBottom = false) {
 
 function updateSessionHeaderUI() {
   if (!currentSession) return;
-  const tdLabel = currentSession.target_dept && currentSession.target_dept !== "Barchasi" ? ` / ${currentSession.target_dept}` : "";
+  const tdLabel = currentSession.target_dept && currentSession.target_dept !== "Barchasi" && currentSession.target_dept !== "Все отделы" ? ` / ${currentSession.target_dept}` : "";
   document.getElementById("sessionHeaderPill").textContent =
     `${currentSession.branch}${tdLabel} — ${currentSession.employee} (${currentSession.scan_date})`;
 
@@ -1379,11 +1402,11 @@ function updateSessionHeaderUI() {
   const btnSwitch = document.getElementById("btnSwitchZone");
 
   if (isSklad) {
-    locBadge.textContent = "SKLAD";
+    locBadge.textContent = "СКЛАД";
     locBadge.classList.add("sklad");
     btnPrev.style.display = "none";
     btnNext.style.display = "none";
-    btnSwitch.textContent = "Zalga o‘tish";
+    btnSwitch.textContent = "В зал";
     btnSwitch.className = "btn btn-primary btn-sm";
   } else {
     locBadge.textContent = currentSession.shelf;
@@ -1392,7 +1415,7 @@ function updateSessionHeaderUI() {
     btnNext.style.display = "inline-flex";
     const nextNum = (currentSession.loc_num || 1) + 1;
     btnNext.textContent = `Keyingi (${currentSession.loc_prefix}-${nextNum}) [F2] ▶`;
-    btnSwitch.textContent = "Skladga o‘tish";
+    btnSwitch.textContent = "На склад";
     btnSwitch.className = "btn btn-amber btn-sm";
   }
 }
@@ -1429,7 +1452,7 @@ function populateFilterOptions() {
   const locs = [...locSet];
   const depts = [...deptSet].sort();
 
-  locSel.innerHTML = `<option value="">Lokatsiya (${locs.length})</option>` +
+  locSel.innerHTML = `<option value="">Локация (${locs.length})</option>` +
     locs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
   deptSel.innerHTML = `<option value="">Отдел (${depts.length})</option>` +
     depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
@@ -1534,7 +1557,7 @@ function renderVirtualRows() {
       `<td class="col-name" title="${esc(it.product_name)}">${esc(it.product_name)}</td>` +
       `<td class="col-dept" title="${esc(it.department)}">${esc(it.department || "-")}</td>` +
       `<td class="col-lsp">${fmtNum(it.lsp)}</td>` +
-      `<td class="col-del"><button type="button" class="del-btn" title="O'chirish" onclick="deleteOne(event,${it.id})">×</button></td>` +
+      `<td class="col-del"><button type="button" class="del-btn" title="Удалить" onclick="deleteOne(event,${it.id})">×</button></td>` +
       `</tr>`
     );
   }
@@ -1580,13 +1603,13 @@ async function stepLocation(action, extra = {}) {
     body: JSON.stringify({ action, ...extra }),
   });
   const data = await res.json();
-  if (!res.ok) { showToast(data.detail || "Xato"); return; }
+  if (!res.ok) { showToast(data.detail || "Ошибка"); return; }
   currentSession.zone = data.zone;
   currentSession.shelf = data.shelf;
   currentSession.loc_prefix = data.loc_prefix;
   currentSession.loc_num = data.loc_num;
   updateSessionHeaderUI();
-  showToast(`Lokatsiya: ${data.zone === "SKLAD" ? "SKLAD" : data.shelf}`);
+  showToast(`Локация: ${data.zone === "SKLAD" ? "СКЛАД" : data.shelf}`);
   focusBarcode();
 }
 
@@ -1597,7 +1620,7 @@ document.getElementById("btnSwitchZone").addEventListener("click", () => {
   if (isSklad) {
     let prefix = currentSession.loc_prefix || "";
     if (!prefix) {
-      prefix = (prompt("Zal uchun shaxsiy harfingizni kiriting (masalan: S):", "S") || "").trim().toUpperCase();
+      prefix = (prompt("Введите вашу букву для зала (например: S):", "S") || "").trim().toUpperCase();
       if (!prefix) return;
     }
     stepLocation("zal", { prefix });
@@ -1619,7 +1642,7 @@ function appendItemFast(item) {
 async function updateLastItemQty(qty) {
   if (!allItems.length) {
     beepError();
-    setSignal("Miqdor o'zgartirish uchun avval tovar skanerlang", "sig-err");
+    setSignal("Сначала отсканируйте товар", "sig-err");
     return;
   }
   const lastItem = allItems[allItems.length - 1];
@@ -1632,7 +1655,7 @@ async function updateLastItemQty(qty) {
   if (!res.ok) {
     beepError();
     flashBarcodeInput("flash-err");
-    setSignal(data.detail || "Miqdor xato", "sig-err");
+    setSignal(data.detail || "Ошибка количества", "sig-err");
     return;
   }
   lastItem.quantity = qty;
@@ -1674,7 +1697,7 @@ async function submitBarcode() {
     if (!res.ok) {
       beepError();
       flashBarcodeInput("flash-err");
-      setSignal(`✕ ${data.detail || "Skanerlashda xato"}`, "sig-err");
+      setSignal(`✕ ${data.detail || "Ошибка сканирования"}`, "sig-err");
       return;
     }
     hideAlert();
@@ -1690,13 +1713,13 @@ async function submitBarcode() {
     } else {
       beepError();
       flashBarcodeInput("flash-err");
-      setSignal(`✕ NOMA'LUM: ${data.item.barcode} (bazada topilmadi)`, "sig-err");
+      setSignal(`✕ НЕИЗВЕСТНЫЙ: ${data.item.barcode} (нет в базе)`, "sig-err");
     }
     appendItemFast(data.item);
     focusBarcode();
   } catch (err) {
     beepError();
-    setSignal("✕ Lokal server bilan aloqa xatosi", "sig-err");
+    setSignal("✕ Нет связи с локальным сервером", "sig-err");
   }
 }
 
@@ -1750,7 +1773,7 @@ async function handleBulkPasteText(text) {
   }
   if (!items.length) return false;
 
-  setSignal(`Exceldan ${fmtNum(items.length)} ta qator yuklanmoqda...`, "sig-lock");
+  setSignal(`Загрузка ${fmtNum(items.length)} строк из Excel...`, "sig-lock");
   try {
     const res = await fetch(`/api/sessions/${currentSessionId}/scan-bulk`, {
       method: "POST",
@@ -1760,21 +1783,21 @@ async function handleBulkPasteText(text) {
     const data = await res.json();
     if (!res.ok) {
       beepError();
-      setSignal(`✕ ${data.detail || "Paste xatosi"}`, "sig-err");
+      setSignal(`✕ ${data.detail || "Ошибка вставки"}`, "sig-err");
       return true;
     }
     if (data.unknown > 0) {
       beepError();
-      setSignal(`Exceldan ${fmtNum(data.added)} ta qator (${fmtNum(data.total_qty)} dona) qo'shildi • ${data.unknown} ta noma'lum`, "sig-err");
+      setSignal(`Добавлено ${fmtNum(data.added)} строк (${fmtNum(data.total_qty)} шт.) • ${data.unknown} неизв.`, "sig-err");
     } else {
       flashBarcodeInput("flash-ok");
-      setSignal(`✓ Exceldan ${fmtNum(data.added)} ta qator (${fmtNum(data.total_qty)} dona) qo'shildi`, "sig-ok");
+      setSignal(`✓ Добавлено ${fmtNum(data.added)} строк (${fmtNum(data.total_qty)} шт.)`, "sig-ok");
     }
     await reloadSessionFromServer(true);
     focusBarcode();
   } catch (err) {
     beepError();
-    setSignal("✕ Ommaviy yuklashda xato", "sig-err");
+    setSignal("✕ Ошибка массовой загрузки", "sig-err");
   }
   return true;
 }
@@ -1803,12 +1826,12 @@ articleInput.addEventListener("keydown", async (e) => {
   const data = await res.json();
   if (!res.ok) {
     beepError();
-    setSignal(`✕ ${data.detail || "Artikul topilmadi"}`, "sig-err");
+    setSignal(`✕ ${data.detail || "Артикул не найден"}`, "sig-err");
     return;
   }
   articleInput.value = "";
   flashBarcodeInput("flash-ok");
-  setSignal(`✓ [Artikul ${data.item.article}] ${data.item.product_name}  ×  1`, "sig-ok");
+  setSignal(`✓ [Артикул ${data.item.article}] ${data.item.product_name}  ×  1`, "sig-ok");
   appendItemFast(data.item);
   focusBarcode();
 });
@@ -1847,7 +1870,7 @@ async function saveQtyInput(inp) {
   const data = await res.json();
   if (!res.ok) {
     beepError();
-    setSignal(`✕ ${data.detail || "Miqdor xato"}`, "sig-err");
+    setSignal(`✕ ${data.detail || "Ошибка количества"}`, "sig-err");
     if (target) inp.value = target.quantity;
     return;
   }
@@ -1888,7 +1911,7 @@ async function deleteSelectedRows() {
     document.getElementById("chkAll").checked = false;
     recomputeKpisAndFilters(false);
     updateScannerLockUI();
-    setSignal(`${ids.length} ta qator o'chirildi`, "");
+    setSignal(`Удалено строк: ${ids.length}`, "");
     focusBarcode();
   }
 }
@@ -1897,7 +1920,7 @@ document.getElementById("btnBulkDelete").addEventListener("click", deleteSelecte
 
 function copyText(e, txt) {
   e.stopPropagation();
-  navigator.clipboard?.writeText(txt).then(() => showToast(`Nusxalandi: ${txt}`));
+  navigator.clipboard?.writeText(txt).then(() => showToast(`Скопировано: ${txt}`));
 }
 
 // ===== EXCEL-GRADE CELL CURSOR & SELECTION (Штрихкод / Кол-во) =====
@@ -2200,7 +2223,7 @@ document.addEventListener("keydown", (e) => {
       }
     }
     if (lines.length) {
-      copyClipboardText(lines.join("\r\n"), `${lines.length} ta katak nusxalandi (Excelga Ctrl+V qiling)`);
+      copyClipboardText(lines.join("\r\n"), `Скопировано ячеек: ${lines.length}`);
     }
     return;
   }
@@ -2242,22 +2265,22 @@ document.getElementById("btnFinish").addEventListener("click", async () => {
   const btn = document.getElementById("btnFinish");
   btn.disabled = true;
   btn.textContent = "Yuborilmoqda...";
-  showAlert("Fayl saqlanmoqda va botga yuborilmoqda...", "info", 0);
+  showAlert("Сохранение и отправка в бот...", "info", 0);
   try {
     const res = await fetch(`/api/sessions/${currentSessionId}/finish`, { method: "POST" });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Yakunlashda xato");
+    if (!res.ok) throw new Error(data.detail || "Ошибка сохранения");
     if (data.uploaded) {
-      showAlert(esc(data.message || "Botga muvaffaqiyatli yuborildi!"), "success", 5000);
+      showAlert(esc(data.message || "Успешно отправлено в бот!"), "success", 5000);
     } else {
       showAlert(
-        `${esc(data.message || "Kompyuterda saqlandi.")} <a href="${esc(data.download_url)}" download>.inv yuklab olish</a>`,
+        `${esc(data.message || "Сохранено на компьютере.")} <a href="${esc(data.download_url)}" download>Скачать .inv</a>`,
         "warning",
         0
       );
     }
   } catch (err) {
-    showAlert(`Xato: ${esc(err.message)}`, "danger", 0);
+    showAlert(`Ошибка: ${esc(err.message)}`, "danger", 0);
   } finally {
     btn.disabled = false;
     btn.textContent = "Saqlash va yuborish";
@@ -2277,19 +2300,21 @@ window.addEventListener("beforeunload", () => {
 async function syncCatalogOnStartup() {
   const startBtn = document.getElementById("btnStartSession");
   const badge = document.getElementById("catalogBadge");
-  showAlert("Botdan tovarlar bazasi tekshirilmoqda...", "info", 0);
+  showAlert("Проверка базы товаров...", "info", 0);
   if (startBtn) startBtn.disabled = true;
   try {
     const res = await fetch("/api/catalog/sync", { method: "POST" });
     const data = await res.json();
     if (data.status === "updated") {
       await loadMeta();
-      showAlert(`Tovarlar bazasi botdan avtomatik yangilandi: ${fmtNum(data.count)} ta tovar (${esc(data.updated_at || "")}).`, "success", 5000);
+      showAlert(`База товаров обновлена: ${fmtNum(data.count)} поз. (${esc(data.updated_at || "")}).`, "success", 5000);
     } else if (data.status === "up_to_date") {
       hideAlert();
-      if (badge) badge.title = `Bot bilan sinxron (${data.updated_at || ""})`;
+      await loadMeta(); if (badge) badge.title = `Синхронизировано с ботом (${data.updated_at || ""})`;
+    } else if (data.status === "no_remote") {
+      showAlert("В боте ещё нет Дата.xlsx. Загрузите в бот или вручную.", "warning", 5000);
     } else {
-      hideAlert();
+      showAlert("Сервер бота не отвечает — локальный режим.", "warning", 4000);
     }
   } catch (e) {
     hideAlert();

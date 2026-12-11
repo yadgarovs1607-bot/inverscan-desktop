@@ -264,7 +264,7 @@ def import_catalog_file(file_path: Path) -> int:
     rows = _iter_rows_fast(file_path)
     header_row = next(rows, None)
     if not header_row:
-        raise ValueError("Fayl bo'sh.")
+        raise ValueError("Файл пустой.")
 
     headers = {str(h).strip().lower(): idx for idx, h in enumerate(header_row) if h is not None}
 
@@ -276,7 +276,7 @@ def import_catalog_file(file_path: Path) -> int:
 
     idx_barcode = col_idx("штрихкод", "shtrixkod", "barcode")
     if idx_barcode is None:
-        raise ValueError("'Штрихкод' ustuni topilmadi.")
+        raise ValueError("Столбец 'Штрихкод' не найден.")
 
     idx_article = col_idx("артикул", "artikul", "article")
     idx_name = col_idx("наименование", "nomi", "name")
@@ -355,7 +355,7 @@ app = FastAPI(title="InverScan — Lokal Inventarizatsiya Platformasi")
 class SessionCreate(BaseModel):
     branch: str
     employee: str
-    target_dept: str = "Barchasi"
+    target_dept: str = "Все отделы"
     zone: str = "ZAL"
     loc_prefix: Optional[str] = ""
     start_num: int = 1
@@ -401,7 +401,7 @@ def index():
     tpl = _find_template_path()
     if not tpl.exists():
         return HTMLResponse(
-            f"<h3>InverScan shabloni topilmadi</h3><p>Tekshirilgan yo'l: {tpl}</p>",
+            f"<h3>Шаблон InverScan не найден</h3><p>Путь: {tpl}</p>",
             status_code=500,
         )
     return tpl.read_text(encoding="utf-8")
@@ -427,8 +427,19 @@ def get_meta():
     ]
     conn.close()
     upd_date = last_upd[:10] if last_upd else ""
+    branches_list = list(cfg.get("branches", [f"S{i:02d}" for i in range(1, 22)]))
+    try:
+        conn_b = get_db()
+        rb = conn_b.execute("SELECT value FROM app_meta WHERE key = 'branches_json'").fetchone()
+        conn_b.close()
+        if rb and rb["value"]:
+            remote_br = json.loads(rb["value"])
+            if isinstance(remote_br, list) and remote_br:
+                branches_list = remote_br
+    except Exception:
+        pass
     return {
-        "branches": cfg["branches"],
+        "branches": branches_list,
         "product_count": prod_count,
         "catalog_count": prod_count,
         "last_catalog_update": upd_date,
@@ -444,7 +455,7 @@ def get_meta():
 def upload_catalog(file: UploadFile = File(...)):
     ext = Path(file.filename).suffix.lower()
     if ext not in (".xlsx", ".xlsm", ".csv"):
-        raise HTTPException(400, "Faqat .xlsx yoki .csv fayl yuklang.")
+        raise HTTPException(400, "Загрузите файл формата .xlsx или .csv.")
     tmp_path = BASE_DIR / f"_tmp_{uuid.uuid4().hex}{ext}"
     try:
         with open(tmp_path, "wb") as f:
@@ -454,7 +465,7 @@ def upload_catalog(file: UploadFile = File(...)):
         return {"status": "ok", "imported": count}
     except Exception as exc:
         print(f"[IMPORT ERROR] {exc}", flush=True)
-        raise HTTPException(400, f"Import xatosi: {exc}")
+        raise HTTPException(400, f"Ошибка импорта: {exc}")
     finally:
         if tmp_path.exists():
             tmp_path.unlink()
@@ -511,6 +522,20 @@ def sync_catalog_from_bot():
 
     base_url = upload_url.rsplit("/api/", 1)[0]
     try:
+        try:
+            br_resp = requests.get(f"{base_url}/api/branches", timeout=20)
+            if br_resp.status_code == 200:
+                br_data = br_resp.json().get("branches")
+                if isinstance(br_data, list) and br_data:
+                    conn_b = get_db()
+                    conn_b.execute(
+                        "INSERT INTO app_meta (key, value) VALUES ('branches_json', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                        (json.dumps(br_data, ensure_ascii=False),),
+                    )
+                    conn_b.commit()
+                    conn_b.close()
+        except Exception:
+            pass
         v_resp = requests.get(f"{base_url}/api/catalog/version", timeout=65)
         if v_resp.status_code != 200:
             return {"status": "offline", "count": local_count}
@@ -544,7 +569,7 @@ def sync_catalog_from_bot():
 @app.get("/api/taken-letters")
 def api_taken_letters(branch: str = "", target_dept: str = ""):
     branch_u = branch.strip().upper()
-    tdept = target_dept.strip() or "Barchasi"
+    tdept = target_dept.strip() or "Все отделы"
     taken_map = {}
 
     # 1. Check central bot first
@@ -600,7 +625,7 @@ def create_session(payload: SessionCreate):
     else:
         prefix = re.sub(r"[^A-Za-zА-Яа-я0-9]", "", (payload.loc_prefix or "").strip()).upper()
         if not prefix:
-            raise HTTPException(400, "Zalda lokatsiya harfini kiriting (masalan: S, B, U).")
+            raise HTTPException(400, "Укажите букву локации в зале (например: S, B, U).")
         start_num = max(1, int(payload.start_num or 1))
         current_loc = f"{prefix}-{start_num}"
 
@@ -625,7 +650,7 @@ def create_session(payload: SessionCreate):
                 zone,
                 prefix,
                 start_num,
-                (payload.target_dept or "Barchasi").strip(),
+                (payload.target_dept or "Все отделы").strip(),
                 now,
             ),
         )
@@ -641,7 +666,7 @@ def create_session(payload: SessionCreate):
             "branch": payload.branch.strip().upper(),
             "scan_date": scan_date,
             "employee": payload.employee.strip(),
-            "target_dept": (payload.target_dept or "Barchasi").strip(),
+            "target_dept": (payload.target_dept or "Все отделы").strip(),
             "loc_prefix": prefix,
             "zone": zone,
             "shelf": current_loc,
@@ -690,7 +715,7 @@ def change_location(session_id: str, payload: LocationStep):
     ).fetchone()
     if not sess:
         conn.close()
-        raise HTTPException(404, "Seans topilmadi.")
+        raise HTTPException(404, "Сеанс не найден.")
 
     prefix = (sess["loc_prefix"] or "").strip()
     if prefix.upper() == "SKLAD":
@@ -713,7 +738,7 @@ def change_location(session_id: str, payload: LocationStep):
             prefix = re.sub(r"[^A-Za-zА-Яа-я0-9]", "", payload.prefix.strip()).upper()
         if not prefix:
             conn.close()
-            raise HTTPException(400, "Zalga o'tish uchun lokatsiya harfini kiriting (masalan: S).")
+            raise HTTPException(400, "Для перехода в зал укажите букву локации (например: S).")
         new_loc = f"{prefix}-{cur_num}"
         with conn:
             conn.execute(
@@ -751,6 +776,18 @@ def change_location(session_id: str, payload: LocationStep):
     return {"zone": "ZAL", "location": new_loc, "loc_prefix": prefix, "loc_num": new_num}
 
 
+@app.delete("/api/sessions/{session_id}")
+def delete_session(session_id: str):
+    conn = get_db()
+    with conn:
+        conn.execute("DELETE FROM scan_items WHERE session_id = ?", (session_id,))
+        cur = conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
+    conn.close()
+    if cur.rowcount == 0:
+        raise HTTPException(404, "Сеанс не найден.")
+    return {"status": "deleted", "session_id": session_id}
+
+
 @app.get("/api/sessions/{session_id}")
 def get_session(session_id: str):
     conn = get_db()
@@ -759,7 +796,7 @@ def get_session(session_id: str):
     ).fetchone()
     if not sess:
         conn.close()
-        raise HTTPException(404, "Seans topilmadi.")
+        raise HTTPException(404, "Сеанс не найден.")
     items = [
         dict(r)
         for r in conn.execute(
@@ -787,7 +824,7 @@ def add_scan(session_id: str, payload: ScanInput):
     cfg = load_config()
     raw_input = re.sub(r"\s+", "", str(payload.barcode or "")).strip()
     if payload.quantity <= 0 or payload.quantity > cfg["max_single_qty"]:
-        raise HTTPException(400, "Miqdor noto'g'ri.")
+        raise HTTPException(400, "Некорректное количество.")
 
     conn = get_db()
     sess = conn.execute(
@@ -795,7 +832,7 @@ def add_scan(session_id: str, payload: ScanInput):
     ).fetchone()
     if not sess:
         conn.close()
-        raise HTTPException(404, "Seans topilmadi.")
+        raise HTTPException(404, "Сеанс не найден.")
 
     qr_cands = parse_pack_qr_candidates(raw_input)
     matched_via = "barcode"
@@ -805,7 +842,7 @@ def add_scan(session_id: str, payload: ScanInput):
 
     if not raw_input:
         conn.close()
-        raise HTTPException(400, "Bo'sh kod kiritildi.")
+        raise HTTPException(400, "Введён пустой код.")
 
     if qr_cands:
         matched_via = "qr"
@@ -831,7 +868,7 @@ def add_scan(session_id: str, payload: ScanInput):
     is_known = 1 if prod else 0
     if not is_known and not payload.allow_unknown:
         conn.close()
-        raise HTTPException(404, "Bazada bunday tovar topilmadi.")
+        raise HTTPException(404, "Товар не найден в базе.")
 
     now = datetime.now().isoformat(timespec="seconds")
     cur_loc = "SKLAD" if (sess["zone"] or "ZAL").upper() == "SKLAD" else sess["shelf"]
@@ -849,7 +886,7 @@ def add_scan(session_id: str, payload: ScanInput):
                 bc,
                 payload.quantity,
                 is_known,
-                prod["name"] if prod else ("NOMA'LUM QR TOVAR" if matched_via == "qr" else "NOMA'LUM TOVAR"),
+                prod["name"] if prod else ("НЕИЗВЕСТНЫЙ QR ТОВАР" if matched_via == "qr" else "НЕИЗВЕСТНЫЙ ТОВАР"),
                 prod["article"] if prod else fallback_art,
                 prod["department"] if prod else "",
                 prod["product_type"] if prod else "",
@@ -869,7 +906,7 @@ def add_scan(session_id: str, payload: ScanInput):
 def add_scan_by_article(session_id: str, payload: ArticleScanInput):
     art = payload.article.strip()
     if not art:
-        raise HTTPException(400, "Artikulni kiriting.")
+        raise HTTPException(400, "Введите артикул.")
 
     conn = get_db()
     sess = conn.execute(
@@ -877,14 +914,14 @@ def add_scan_by_article(session_id: str, payload: ArticleScanInput):
     ).fetchone()
     if not sess:
         conn.close()
-        raise HTTPException(404, "Seans topilmadi.")
+        raise HTTPException(404, "Сеанс не найден.")
 
     prod = conn.execute(
         "SELECT * FROM products WHERE LOWER(article) = LOWER(?) LIMIT 1", (art,)
     ).fetchone()
     if not prod:
         conn.close()
-        raise HTTPException(404, f"Bazada '{art}' artikuli topilmadi!")
+        raise HTTPException(404, f"Артикул '{art}' не найден в базе!")
 
     now = datetime.now().isoformat(timespec="seconds")
     cur_loc = "SKLAD" if (sess["zone"] or "ZAL").upper() == "SKLAD" else sess["shelf"]
@@ -921,7 +958,7 @@ def add_scan_by_article(session_id: str, payload: ArticleScanInput):
 def add_scan_bulk(session_id: str, payload: BulkScanInput):
     cfg = load_config()
     if not payload.items:
-        raise HTTPException(400, "Ro'yxat bo'sh.")
+        raise HTTPException(400, "Список пуст.")
 
     conn = get_db()
     sess = conn.execute(
@@ -929,7 +966,7 @@ def add_scan_bulk(session_id: str, payload: BulkScanInput):
     ).fetchone()
     if not sess:
         conn.close()
-        raise HTTPException(404, "Seans topilmadi.")
+        raise HTTPException(404, "Сеанс не найден.")
 
     cleaned = []
     skipped = 0
@@ -953,7 +990,7 @@ def add_scan_bulk(session_id: str, payload: BulkScanInput):
 
     if not cleaned and not qr_items:
         conn.close()
-        raise HTTPException(400, "Yaroqli shtrixkod topilmadi (faqat raqamli shtrixkodlar qabul qilinadi).")
+        raise HTTPException(400, "Корректные штрихкоды не найдены.")
 
     unique_bcs = list({bc for bc, _ in cleaned})
     prod_map = {}
@@ -983,7 +1020,7 @@ def add_scan_bulk(session_id: str, payload: BulkScanInput):
             bc,
             qty,
             is_known,
-            prod["name"] if prod else "NOMA'LUM TOVAR",
+            prod["name"] if prod else "НЕИЗВЕСТНЫЙ ТОВАР",
             prod["article"] if prod else "",
             prod["department"] if prod else "",
             prod["product_type"] if prod else "",
@@ -1003,7 +1040,7 @@ def add_scan_bulk(session_id: str, payload: BulkScanInput):
             prod["barcode"] if prod else raw_qr.upper(),
             qty,
             is_known,
-            prod["name"] if prod else "NOMA'LUM QR TOVAR",
+            prod["name"] if prod else "НЕИЗВЕСТНЫЙ QR ТОВАР",
             prod["article"] if prod else f_art,
             prod["department"] if prod else "",
             prod["product_type"] if prod else "",
@@ -1035,7 +1072,7 @@ def add_scan_bulk(session_id: str, payload: BulkScanInput):
 def update_scan_qty(session_id: str, item_id: int, payload: QtyUpdate):
     cfg = load_config()
     if payload.quantity <= 0:
-        raise HTTPException(400, "Miqdor 0 dan katta bo'lishi kerak.")
+        raise HTTPException(400, "Количество должно быть больше 0.")
     if payload.quantity > cfg["max_single_qty"]:
         raise HTTPException(
             400,
@@ -1049,7 +1086,7 @@ def update_scan_qty(session_id: str, item_id: int, payload: QtyUpdate):
         )
         if cur.rowcount == 0:
             conn.close()
-            raise HTTPException(404, "Qator topilmadi.")
+            raise HTTPException(404, "Строка не найдена.")
     conn.close()
     return {"status": "updated", "quantity": payload.quantity}
 
@@ -1094,7 +1131,7 @@ def save_silent_xlsx_backup(package: dict, target_dir: Path, base_name: str) -> 
         ws = wb.active
         ws.title = "Scan"
         headers = [
-            "Сотрудник", "Отдел (Seans)", "Локация", "Артикул",
+            "Сотрудник", "Отдел (Сеанс)", "Локация", "Артикул",
             "Штрихкод", "Кол-во", "Наименование", "Отдел (Tovar)",
             "Вид товара", "LSP", "Сумма LSP", "Holat",
         ]
@@ -1107,11 +1144,11 @@ def save_silent_xlsx_backup(package: dict, target_dir: Path, base_name: str) -> 
             c.font = header_font
 
         emp = package.get("employee", "")
-        t_dept = package.get("target_dept", "Barchasi")
+        t_dept = package.get("target_dept", "Все отделы")
         for it in package.get("items", []):
             qty = float(it.get("quantity") or 0)
             lsp = float(it.get("lsp") or 0)
-            status = "OK" if it.get("is_known") else "NOMA'LUM"
+            status = "OK" if it.get("is_known") else "НЕИЗВЕСТНЫЙ"
             ws.append([
                 emp,
                 t_dept,
@@ -1141,7 +1178,7 @@ def build_session_package(session_id: str) -> tuple[dict, Path, Optional[Path]]:
     ).fetchone()
     if not sess:
         conn.close()
-        raise HTTPException(404, "Seans topilmadi.")
+        raise HTTPException(404, "Сеанс не найден.")
     items = [
         dict(r)
         for r in conn.execute(
@@ -1168,7 +1205,7 @@ def build_session_package(session_id: str) -> tuple[dict, Path, Optional[Path]]:
         if len(unique_locs) > 1
         else (unique_locs[0] if unique_locs else sess["shelf"])
     )
-    target_dept = (sess["target_dept"] if "target_dept" in sess.keys() else "") or "Barchasi"
+    target_dept = (sess["target_dept"] if "target_dept" in sess.keys() else "") or "Все отделы"
 
     package = {
         "version": "1.4",
@@ -1213,7 +1250,7 @@ def finish_session(session_id: str):
 
     uploaded = False
     cloud_status = "offline_saved"
-    cloud_message = "Fayl kompyuterda saqlandi (.xlsx va .inv). Uni Telegram botga tashlashingiz mumkin."
+    cloud_message = "Файл сохранён на компьютере (.xlsx и .inv). Вы можете отправить его в Telegram-бот."
     upload_url = (cfg.get("cloud_upload_url") or "").strip()
 
     if upload_url:
@@ -1227,15 +1264,15 @@ def finish_session(session_id: str):
             if resp.status_code == 200:
                 uploaded = True
                 cloud_status = "uploaded"
-                cloud_message = "Seans botga muvaffaqiyatli yuborildi!"
+                cloud_message = "Сеанс успешно отправлен в бот!"
             else:
                 cloud_status = "upload_failed"
-                cloud_message = f"Botga yuborishda xato ({resp.status_code}). Faylni qo'lda botga tashlang."
+                cloud_message = f"Ошибка отправки в бот ({resp.status_code}). Отправьте резервный файл вручную."
         except Exception:
             cloud_status = "upload_failed"
-            cloud_message = "Bot serveriga ulanib bo'lmadi. Zaxira .xlsx/.inv fayl saqlandi — keyin botga tashlang."
+            cloud_message = "Нет связи с сервером бота. Резервная копия сохранена — отправьте позже."
 
-    backup_note = f" (Yuklanmalar: {backup_xlsx.name})" if backup_xlsx else ""
+    backup_note = f" (Загрузки: {backup_xlsx.name})" if backup_xlsx else ""
     return {
         "status": "ok",
         "uploaded": uploaded,
@@ -1290,7 +1327,7 @@ atexit.register(_sync_active_on_exit)
 def download_export(filename: str):
     path = EXPORTS_DIR / Path(filename).name
     if not path.exists():
-        raise HTTPException(404, "Fayl topilmadi.")
+        raise HTTPException(404, "Файл не найден.")
     return FileResponse(path, filename=path.name, media_type="application/octet-stream")
 
 
