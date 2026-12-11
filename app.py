@@ -568,7 +568,7 @@ def sync_catalog_from_bot():
 
 @app.get("/api/taken-letters")
 def api_taken_letters(branch: str = "", target_dept: str = ""):
-    branch_u = branch.strip().upper()
+    branch_u = branch.strip()
     tdept = target_dept.strip() or "Все отделы"
     taken_map = {}
 
@@ -643,7 +643,7 @@ def create_session(payload: SessionCreate):
             """,
             (
                 session_id,
-                payload.branch.strip().upper(),
+                payload.branch.strip(),
                 scan_date,
                 payload.employee.strip(),
                 current_loc,
@@ -663,7 +663,7 @@ def create_session(payload: SessionCreate):
         start_url = upload_url.rsplit("/api/", 1)[0] + "/api/session-start"
         notify_payload = {
             "session_id": session_id,
-            "branch": payload.branch.strip().upper(),
+            "branch": payload.branch.strip(),
             "scan_date": scan_date,
             "employee": payload.employee.strip(),
             "target_dept": (payload.target_dept or "Все отделы").strip(),
@@ -697,7 +697,7 @@ def create_session(payload: SessionCreate):
 
     return {
         "session_id": session_id,
-        "branch": payload.branch.strip().upper(),
+        "branch": payload.branch.strip(),
         "scan_date": scan_date,
         "employee": payload.employee.strip(),
         "zone": zone,
@@ -1223,7 +1223,8 @@ def build_session_package(session_id: str) -> tuple[dict, Path, Optional[Path]]:
     safe_dept = re.sub(r"[^A-Za-zА-Яа-я0-9_-]+", "_", target_dept).strip("_") or "All"
     safe_shelf = re.sub(r"[^A-Za-z0-9_-]+", "_", shelf_label)
     safe_emp = re.sub(r"[^A-Za-z0-9_-]+", "_", sess["employee"])
-    base_name = f"{sess['branch']}__{sess['scan_date']}__{safe_dept}__{safe_emp}__{sess['session_id']}"
+    safe_br = re.sub(r'[\\/:*?"<>|\s]+', "_", sess["branch"])
+    base_name = f"{safe_br}__{sess['scan_date']}__{safe_dept}__{safe_emp}__{sess['session_id']}"
 
     inv_path = EXPORTS_DIR / f"{base_name}.inv"
     inv_text = json.dumps(package, ensure_ascii=False, indent=2)
