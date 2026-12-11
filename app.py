@@ -786,6 +786,20 @@ def delete_session(session_id: str):
     conn.close()
     if cur.rowcount == 0:
         raise HTTPException(404, "Сеанс не найден.")
+    # Botdagi band harfni ham darhol bo'shatish
+    try:
+        cfg = load_config()
+        upload_url = (cfg.get("cloud_upload_url") or "").strip()
+        if upload_url:
+            base_url = upload_url.rsplit("/api/", 1)[0]
+            requests.post(
+                f"{base_url}/api/session-delete",
+                json={"session_id": session_id},
+                headers={"X-Upload-Secret": cfg.get("upload_secret", "")},
+                timeout=10,
+            )
+    except Exception:
+        pass
     return {"status": "deleted", "session_id": session_id}
 
 

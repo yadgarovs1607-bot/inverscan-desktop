@@ -1570,7 +1570,7 @@ function updateSessionHeaderUI() {
     btnPrev.style.display = "inline-flex";
     btnNext.style.display = "inline-flex";
     const nextNum = (currentSession.loc_num || 1) + 1;
-    btnNext.textContent = `Keyingi (${currentSession.loc_prefix}-${nextNum}) [F2] ▶`;
+    btnNext.textContent = `След. локация (${currentSession.loc_prefix}-${nextNum}) ▶`;
     btnSwitch.textContent = "На склад";
     btnSwitch.className = "btn btn-amber btn-sm";
   }
@@ -1671,7 +1671,7 @@ window.addEventListener("resize", scheduleVirtualRender, { passive: true });
 function renderVirtualRows() {
   const total = filteredItems.length;
   if (total === 0) {
-    scanTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Нет строк — отсканируйте товар, pachka QR (L...801) skanerlang yoki Exceldan Ctrl+V qiling</td></tr>`;
+    scanTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Нет строк — отсканируйте товар</td></tr>`;
     return;
   }
 
