@@ -1,0 +1,51 @@
+name: Build InverScan Windows Installer
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build InverScan.exe (--onedir, --noupx)
+        run: |
+          pyinstaller --noconfirm --clean InverScan.spec
+
+      - name: Install Inno Setup 6
+        run: |
+          choco install innosetup -y --no-progress
+
+      - name: Build InverScan_Setup.exe
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+      - name: Upload InverScan_Setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: InverScan_Setup_Windows_x64
+          path: dist_installer/InverScan_Setup.exe
+
+      - name: Archive Portable Folder
+        run: |
+          Compress-Archive -Path dist/InverScan/* -DestinationPath InverScan_Portable_Windows_x64.zip
+
+      - name: Upload Portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: InverScan_Portable_Windows_x64
+          path: InverScan_Portable_Windows_x64.zip
